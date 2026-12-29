@@ -21,8 +21,8 @@ def zoom5(buf):
     # Même format intermédiaire et mêmes colonnes que la version Rust.
     count,n=buf[:2]
     if (count,n)!=(25,30):raise ValueError("Format des profils")
-    offset=2+count*5*4096
-    tex=np.frombuffer(buf,np.uint8,count=count*5*4096,offset=2).reshape(count,5,64,64)
+    offset=2+count*6*4096
+    tex=np.frombuffer(buf,np.uint8,count=count*6*4096,offset=2).reshape(count,6,64,64)
     out=bytearray()
     u=np.arange(64)[:,None]
     col=np.array([2,4,8,12,14])

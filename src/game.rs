@@ -1,19 +1,26 @@
 #![no_std]
+mod cadence;
 // Wolf3D-NeoGeo. Grille nord positif, Q8. Caméra reculée, portes au centre de la case.
 use core::ptr::{read_volatile as rd,write_volatile as wr};
 use ir68_2d::input::Profile;
-use ir68_fps::{Map,Pages,Sight,slide,ready,index};
+use ir68_fps::{Map,Pages,slide,ready,index};
 #[path="kernels.rs"] mod fixed;
 extern "C" {
  fn ir68_candidates();
+ fn ir68_snapshot();
+ fn ir68_tag(a:i32);
+ fn ir68_untag(a:i32);
+ fn ir68_recall(pose:i32,angle:i32)->i32;
+ fn ir68_store(pose:i32,angle:i32);
  fn ir68_tick_list();
  fn ir68_pursue(a:i32);
  fn ir68_walk(a:i32,stride:i32);
  fn ir68_open(x:i32,y:i32,xx:i32,yy:i32)->i32;
  fn ir68_gun(src:i32);
- fn ir68_emit(slot:i32,dest:i32,x:i32,step:i32,n:i32,z:i32,control:i32,zoom:i32,rows:i32,src:i32,palette:i32);
+ fn ir68_emit(slot:i32,dest:i32,x:i32,step:i32,n:i32,z:i32,control:i32,zoom:i32,rows:i32,src:i32,palette:i32)->i32;
  fn ir68_aim(c:i32,d:i32);
  fn ir68_mobile();
+ fn ir68_actor_late(z:i32)->i32;
  fn copy_grid(src:i32);
  fn grid32(map:i32,rays:i32,hits:i32,seen:i32,pose:i32);
  fn wall64(hits:i32,heights:i32,sizes:i32,page:i32,zoom_table:i32);
@@ -41,13 +48,19 @@ static PROFILE:Profile=Profile::preset(0);
  let level=if n<h(0x14000){n}else{0};
  let spawn=0x14002+(level<<3);
  pet();copy_grid(rom(level));pet();
- w(92,0);w(96,0);w(97,0);w(1,0);w(2,h(spawn));w(3,h(spawn+2));w(4,h(spawn+4));w(5,level);w(6,100);w(7,48);
+ w(142,0);w(141,0);w(139,0);w(120,0);w(121,0);w(122,0);w(123,0);w(127,0);
+ w(130,0);w(133,0);w(92,0);w(96,0);w(97,0);w(1,0);w(2,h(spawn));w(3,h(spawn+2));w(4,h(spawn+4));w(5,level);w(6,100);w(7,48);
  w(8,0);w(9,0);w(10,0);w(11,0);w(12,0);w(13,25);w(14,0);w(15,0);
  w(17,65535);w(29,65535);w(30,0);w(31,65535);
  if s(56)!=0{w(44,0);shield()}
  w(38,s(54));w(56,0);if s(98)!=2{w(39,0)}w(40,0);w(41,0);w(42,65535);w(43,0);w(44,0);w(45,65535);w(46,0);w(48,0);w(49,0);w(50,s(4));w(51,0);w(52,0);w(53,0);
  init_level();put(SEEN,0);w(19,2);spawn_actors(s(55)!=0);
 
+}
+// 64 entrées par page, sans hypothèse sur le contenu initial de la RAM.
+#[inline(never)] unsafe fn reset_strips(){
+ let mut i=0;
+ while i<384{put(0x10b030+i,0);put(0x101e30+i,0);i+=6}
 }
 #[no_mangle] pub unsafe extern "C" fn ir68_init(){
  put(A+4,1);
@@ -80,6 +93,7 @@ static PROFILE:Profile=Profile::preset(0);
  put(PAGE,96);
  // Les entrées non affichées des bandes doivent rester transparentes
  // quand le zoom vertical lit au-delà du dernier texel utile.
+ reset_strips();
  let mut band=192;
  while band<320{
   pb(0x100a00+band-192,0);put(A,band<<6);
@@ -120,10 +134,13 @@ static PROFILE:Profile=Profile::preset(0);
  }
  push_wall(cell,step,f)
 }
-#[inline(never)] unsafe fn motion(key:i32){
+#[inline(never)] unsafe fn motion(key:i32,preview:bool){
  let mut a=s(4);
  let t=if key&4!=0{1}else if key&8!=0{-1}else{0};
- if key&64==0{a=(a+(t<<2))&255;w(4,a)}
+ if key&64==0{
+  a=(a+(t<<2))&255;
+  if preview{w(126,(a-(t<<1))&255)}else{w(4,a)}
+ }
  let front=if key&1!=0{1}else if key&2!=0{-1}else{0};
  let strafe=if key&64!=0{t}else{0};
  if front!=0||strafe!=0{
@@ -133,11 +150,14 @@ static PROFILE:Profile=Profile::preset(0);
   let dy=(mul(d as i32,front)+mul(c as i32,strafe)) as i16;
   let (x,y)=ir68_fps::contact::slide_body(&*(MAP as *const Map),(s(2) as u16,s(3) as u16),(dx,dy),48,radius,mul);
   if ir68_blocked(x as i32,y as i32)!=0{return}
+  if preview{
+   w(124,(s(2)+x as i32)>>1);w(125,(s(3)+y as i32)>>1);return
+  }
   w(2,x as i32);w(3,y as i32);
   let loc=MAP+((index(x,y) as i32)<<3)+5;
   if b(loc-1)==3&&s(68)!=0{finish();return}
   let item=b(loc);
-  if item>=8&&pickup(item){w(92,0);pb(loc,0);pb(loc+2,0)}
+  if item>=8&&pickup(item){w(130,0);w(133,0);w(92,0);pb(loc,0);pb(loc+2,0)}
  }
 }
 // R31. Le fond bicolore est produit par interruption.
@@ -149,7 +169,7 @@ extern "C"{fn ir68_scb3_100400_96_100800_64();}
 // y compris les rangées transparentes. Le fond bicolore libère 20
 // places au-dessus de l'horizon. Éviter de réserver une colonne
 // sur toute l'image pour un objet qui n'en couvre que quelques lignes.
-// Au plus huit objets, deux intervalles par objet. 16 x 6 octets en RAM.
+// Au plus neuf objets, deux intervalles par objet. 18 x 6 octets en RAM.
 extern "C"{
  fn ir68_begin_spans();
  fn ir68_book(control:i32,n:i32,x:i32,step:i32,width:i32)->i32;
@@ -180,16 +200,19 @@ extern "C"{
  if ir68_book(control,count,cx-(total>>1),step,total)==0{return avail}
  // Les 32 premières bandes sont réservées aux objets au sol.
  let idx=first+mul(32,1-(profile>>1));
- ir68_emit(ground_page(page)+idx,GROUND+idx*2,cx-(total>>1),step,count,z,control,zoom,rows,base,pal);
- first
+ first+ir68_emit(ground_page(page)+idx,GROUND+idx*2,cx-(total>>1),step,count,z,control,zoom,rows,base,pal)
 }
 // Liste triée en RAM. La profondeur, le centre et la référence de cellule
 // sont enregistrés ensemble avant la sélection des bandes disponibles.
 const LIST:i32=0x100900;
-#[inline(never)] unsafe fn visible(){
- let mut i=0;
- while i<8{put(LIST+(i<<3),4096);i+=1}
- ir68_mobile()
+#[inline(always)] unsafe fn visible(){
+ let sparse=s(120)!=0 && h(LIST+64)>=2304;
+ if sparse{ir68_candidates()}
+ ir68_mobile();
+ // La liste du pas principal est utilisable tant que ses neuf
+ // premiers résultats sont tous proches. Sinon refaire la sélection
+ // avec les positions à jour, y compris au bord du carré de recherche.
+ if !sparse && s(120)!=0 && h(LIST+64)>=2304{ir68_candidates();ir68_mobile()}
 }
 #[inline(never)] unsafe fn orientation(cell:i32,dir:i32)->i32{
  let x=s(22)-h(cell);
@@ -250,8 +273,9 @@ const LIST:i32=0x100900;
  if x>=320||x+total<=0{return avail}
  if ir68_book(height,n,x,step,total)==0{return avail}
  if skip==0{
-  ir68_emit(slot,pos,x,step,n,z,height,size-1,0,tile,pal);
-  return first
+  // En ordre décroissant, la première bande du groupe est la
+  // seule directement réutilisable si elle est invisible.
+  return first+ir68_emit(slot,pos,x,step,n,z,height,size-1,0,tile,pal)
  }
  while i<n{
   acc+=step;let width=acc>>8;acc&=255;
@@ -260,6 +284,8 @@ const LIST:i32=0x100900;
    if z<=h(HITS+(b(0x4b000+sample)<<3)){
     put(A,0x8000+slot);put(D,((width-1)<<8)|(size-1));
     put(A,0x8400+slot);put(D,x<<7);
+    // Le rendu décalé de la chute écrit directement dans les tuiles.
+    put((if slot<256{0x10b030}else{0x101e30})+mul(6,slot&63),0);
     put(A,slot<<6);
     let mut row=0;
     {
@@ -314,7 +340,7 @@ const BUSY:i32=0x10b200;
  pet()
 }
 #[inline(never)] unsafe fn faces(o:i32,v:i32){
- w(92,0);let a=MAP+o;pb(a-512,v);pb(a+514,v);pb(a-7,v);pb(a+11,v)
+ w(130,0);w(133,0);w(92,0);let a=MAP+o;pb(a-512,v);pb(a+514,v);pb(a-7,v);pb(a+11,v)
 }
 #[inline(never)] unsafe fn request(o:i32,f:i32){
  let mut g=DOOR;let mut free=0;
@@ -336,6 +362,11 @@ const BUSY:i32=0x10b200;
  }
  false
 }
+// Le DDA signale les portes rencontrées, même si le rayon passe.
+// Un changement de face reste invalidant sans condition dans faces().
+#[inline(always)] unsafe fn door_phase(){
+ if s(137)!=0{w(130,0);w(133,0);w(92,0)}
+}
 #[inline(never)] unsafe fn gates(){
  let mut g=DOOR;
  while g<DOOR+48{
@@ -354,13 +385,22 @@ const BUSY:i32=0x10b200;
     if u==0{w(70,0)}u=(u+t).min(64);
     if u==64{faces(o,0)}
    }else{wait+=t}
-   if u!=h(g+4){w(92,0)}put(g+4,u);put(g+6,wait);pb(MAP+o+4,(u&63)<<2)
+   if u!=h(g+4){door_phase()}put(g+4,u);put(g+6,wait);pb(MAP+o+4,(u&63)<<2)
   }
   g+=8
  }
 }
 #[inline(never)] unsafe fn time70(){
- let a=s(32)+mul(s(19).clamp(1,6),14000);
+ // 14000 = 11837 + 2163. Pour 2 et 3 balayages, une seule
+ // retenue suffit. Conserver la division exacte après un arrêt long.
+ let ticks=s(19);
+ if ticks==2||ticks==3{
+  let rem=s(32)+if ticks==2{4326}else{6489};
+  if rem>=11837{w(32,rem-11837);w(33,ticks+1)}
+  else{w(32,rem);w(33,ticks)}
+  return
+ }
+ let a=s(32)+mul(ticks.clamp(1,6),14000);
  let t=divpos(a,11837);
  w(32,a-mul(t,11837));w(33,t)
 }
@@ -370,7 +410,11 @@ const BUSY:i32=0x10b200;
 // Les distances aux frontières sont multipliées par |dx*dy| pour
 // comparer sans division. Le même segment sert à la vue et aux tirs.
 #[inline(never)] unsafe fn clear(x:i32,y:i32,xx:i32,yy:i32,solid:bool)->bool{
- if !solid&&ir68_open(x,y,xx,yy)!=0{return true}
+ if !solid{
+  // 0 réserve les angles et les portes au calcul exact ci-dessous.
+  let line=ir68_open(x,y,xx,yy);
+  if line!=0{return line>0}
+ }
  let mut j=cell(x,y);let end=cell(xx,yy);
  let dx=(xx-x).abs();let dy=(yy-y).abs();
  let ax=if x<xx{1}else{-1};let ay=if y<yy{64}else{-64};
@@ -437,7 +481,7 @@ extern "C"{fn ir68_blocked(x:i32,y:i32)->i32;}
  let left=h(a+8)-if h(a+6)<3{damage<<1}else{damage};
  w(29,a);w(17,a);w(15,4);
  if left<=0{
-  put(a+8,0);put(a+10,45);pb(BUSY+h(a+16),0);w(92,0);kill(a)
+  put(a+8,0);put(a+10,45);pb(BUSY+h(a+16),0);kill(a)
  }else{put(a+8,left);if h(a+14)!=3{put(a+6,3);put(a+10,10);put(a+20,10)}else if h(a+6)<3{put(a+6,3);put(a+10,0)}}
 }
 #[inline(always)] fn dirx(d:i32)->i32{if d==2||d==6{0}else if d>2&&d<6{-1}else{1}}
@@ -639,20 +683,29 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
 }
 
 #[inline(never)] unsafe fn actor(page:i32){
- ir68_begin_spans();visible();
+ ir68_begin_spans();if s(132)==0{visible()}
  w(27,0);w(28,0);
  let mut avail=32;
  let mut ground=32;
  let mut at=LIST;
- while at<LIST+64{
+ // Une place de plus quand un objet ramassable et un acteur se
+ // partagent le champ. Un butin ne doit pas évincer sa cible.
+ let mut end=LIST+64;
+ while at<end{
   let z=h(at);
   if z>=4096{break}
+  // Garder le temps de dessiner intégralement un dernier objet et de
+  // restituer le rayon central, sinon laisser la page de travail cachée.
+  // Échéances de la routine ir68_actor_late à 224 lignes en deçà
+  // de deux cases et 239 lignes au-delà.
+  if s(120)!=0&&ir68_actor_late(z)!=0{return}
   let cx=rd((at+2) as *const i16) as i32;
   let cell=h(at+4);
   at+=8;
   let bias=if cell<4096||h(MOB+cell-4096+8)==0{32}else{64};
   let k=if cell>=4096{pose(MOB+cell-4096,z-bias)}else{b(MAP+(cell<<3)+7)};
   if k==0{continue}
+  if cell<4096 && k>=22 && k<=30{end=LIST+72}
   let layer=h(0x15200+(k<<2));
   if layer!=0{
    if layer==3{
@@ -907,12 +960,104 @@ extern "C"{fn fog(src:i32);}
   if dir==8{w(4,(s(4)+252)&255)}
  }
  w(48,phase);w(52,h(0x68000+(phase<<2)));w(16,now);
- draw_scene(false)
+ draw_scene(false,false)
 }
 
+
+// Nombre de lignes depuis le VBlank, compteur LSPC NTSC.
+#[inline(always)] unsafe fn lines()->i32{
+ let r=h(0x3c0006)>>7;
+ if r>=496{r-496}else{r-232}
+}
+#[inline(always)] unsafe fn late(bound:i32)->bool{
+ if s(120)==0{return false}
+ let dt=since(h(0x100200),s(16));
+ if dt==0||dt<2&&s(19)<3{return false}
+ let line=lines();
+ if line>bound || dt>=3 || (dt==2&&s(19)>=3){w(120,255);return true}
+ false
+}
+// P40. Course intermédiaire des portes en ouverture, en quarts de phase.
+// Aucune décision de fermeture anticipée. La carte et le rayon d'action
+// sont restaurés avant le prochain traitement des commandes.
+#[inline(never)] unsafe fn opening(restore:bool){
+ let mut g=DOOR;
+ while g<DOOR+48{
+  let o=h(g);
+  if o!=0&&h(g+6)==0{
+   let u=h(g+4);
+   if u<64{
+    let value=u<<2;
+    pb(MAP+o+4,if restore{value}else{(value+6).min(255)});
+    door_phase()
+   }
+  }
+  g+=8
+ }
+}
+// Un seul pas de simulation reste responsable de toute action.
+// 120 : commande de la vue facultative, 121 : vues publiees,
+// 123 : vues abandonnees.
+#[inline(always)] unsafe fn axes()->i32{PROFILE.remap(!b(0x300000)&255)&79}
+// 139 : 0 = aucune bascule, 1 = ordinaire, 2 = reprise de translation.
+// 140 : dernière ligne du calcul principal. 141 : fin différée et reprise.
+// 142 : axes précédents, ou phase de combat dense. Le troisième VBlank
+// peut le réemployer pour P1 une fois le rendu courant engagé.
+// 143 : adresse basse de fin de la liste d'IA, à partir de $101400.
+// Après une rotation coûteuse conserver une vraie page pour le pas suivant.
+#[inline(always)] unsafe fn guard()->bool{s(19)>=3&&s(140)>=130&&s(143)<=0x1420&&s(12)&12!=0}
+#[inline(never)] unsafe fn between(early:bool,retry:bool){
+ if s(98)!=0||s(6)==0||s(48)!=0||s(120)!=0{return}
+ // Terminer la rotation connue, même si la manette vient de changer.
+ if s(142)==256{
+  if !early&&!retry{ir68_scb3_100400_96_100800_64()}
+  w(126,s(4));w(127,if early{1}else{0});w(120,128);
+  let n=s(27);let g=s(28);
+  draw_scene(false,false);
+  if s(127)!=0{
+   let flag=s(127);w(127,0);
+   w(120,if flag==2{255}else{0});w(123,s(123)+1)
+  }
+  w(27,n);w(28,g);return
+ }
+ let key=if s(142)==257{0}else{axes()};
+ if key&15==0&&s(19)>=3{
+  if !early&&!retry&&s(139)==0{
+   ir68_scb3_100400_96_100800_64();
+   if s(12)&79==0&&(s(142)==4||s(142)==8)&&lines()<18{warm_turn()}
+   w(120,255)
+  }
+  return
+ }
+ // Basculer avant les collisions et la projection, pendant le VBlank.
+ if !early&&!retry{ir68_scb3_100400_96_100800_64();w(120,255)}
+ w(124,s(2));w(125,s(3));w(126,s(4));
+ if key&15!=0{motion(key,true)}
+ let still=s(124)==s(2)&&s(125)==s(3)&&s(126)==s(4);
+ if still&&s(19)>=3{return}
+ if still{opening(false)}
+ let reach=s(21);let px=s(22);let py=s(23);
+ let n=s(27);let g=s(28);
+ // Le bouton d'action du prochain pas depend du rayon central precedent.
+ let z=h(HITS+256);let e=h(HITS+260);let f=h(HITS+262);
+ w(127,if early{1}else{0});w(120,if still{128}else{key});draw_scene(false,false);
+ if still{opening(true)}
+ if s(127)!=0{
+  let flag=s(127);w(127,0);
+  w(120,if flag==2{255}else{0});w(123,s(123)+1)
+ }
+ w(21,reach);w(22,px);w(23,py);
+ w(27,n);w(28,g);w(92,0);
+ put(HITS+256,z);put(HITS+260,e);put(HITS+262,f)
+}
 #[no_mangle] pub unsafe extern "C" fn ir68_frame(){
  if s(0)!=0x1717{return}
  let now=h(0x100200);
+ // Un seul échantillon avant toute bascule. Les axes validant une vue
+ // et les actions simulées ensuite viennent du même état du port P1.
+ // En reprise, la fin de la projection a traversé le début du VBlank.
+ // Employer le port mémorisé par cette même interruption.
+ let input=if s(141)==2{!s(142)&255}else{!b(0x300000)&255};
  if s(39)>=6{menu(now);return}
  if s(98)!=0&&attract(now){return}
  if s(57)!=s(59){add_credit()}
@@ -927,28 +1072,134 @@ extern "C"{fn fog(src:i32);}
  if s(39)!=0{pause(now);return}
  if s(1)!=0{
   let elapsed=(now-s(16))&65535;
-  if elapsed<2||!ready(if s(19)>=3 {0}else{1},elapsed as u16){return}
-  ir68_scb3_100400_96_100800_64();
+  if elapsed<2||!ready(if s(19)>=3 {0}else{1},elapsed as u16){
+   if elapsed==1 && s(120)==0{
+    let policy=cadence::schedule(s(19),s(139),if guard(){240}else{s(140)});
+    if policy==cadence::NOW{
+     between(false,false);
+     if s(19)==2&&s(120)<128&&s(120)!=0&&since(h(0x100200),s(16))==2&&lines()<66&&s(120)!=axes()&&axes()&15!=0{
+      w(120,0);w(123,s(123)+1);between(false,true)
+     }
+    }
+    if policy==cadence::IRQ{
+     between(true,false);
+     // Pendant les rotations rapides, un nouvel axe a pu arriver
+     // pendant le calcul. Utiliser uniquement le budget encore libre.
+     retry_turn();
+     return
+    }
+   }
+   // Une interruption juste avant STOP peut sauter le premier réveil.
+   // La page principale est prête. La montrer au deuxième balayage
+   // sans avancer les commandes et sans la publier deux fois.
+   if elapsed==2{
+    let key=PROFILE.remap(input)&79;
+    if s(120)==0{
+     ir68_scb3_100400_96_100800_64();w(120,255)
+    }else if key&15!=0&&s(120)<128&&s(120)!=key{
+     // La page principale est déjà visible. Refaire la projection
+     // intermédiaire si le joueur a changé la direction depuis sa
+     // préparation. Validation finale inchangée au VBlank suivant.
+     w(120,0);w(123,s(123)+1);between(false,true)
+    }
+   }
+   return
+  }
+  let spill=s(141);w(141,0);
+  if s(120)==0||s(120)==128||s(120)==(PROFILE.remap(input)&79){
+   if spill==2&&s(120)!=0{w(141,3)}else{ir68_scb3_100400_96_100800_64()}
+   w(139,if s(120)==128&&s(143)<=0x1420&&input&3!=0{2}else{1});if s(120)!=0{w(121,s(121)+1)}
+  }else{w(139,0);w(123,s(123)+1)}
+  w(120,0);
   w(18,s(18)+1);w(19,elapsed);
  }
  w(16,now);
  if s(6)==0{death();return}
- let raw=if s(98)!=0{b(0x2d5000+(s(104)<<10)+s(1).min(744))}else{PROFILE.remap(!b(0x300000)&255)&255};
+ let raw=if s(98)!=0{b(0x2d5000+(s(104)<<10)+s(1).min(744))}else{PROFILE.remap(input)&255};
  let held=raw&s(46);w(46,held);
  let key=raw&!held;
+ if s(142)==256&&key&32!=0{
+  w(126,s(4));draw_scene(false,true)
+ }
+ w(142,s(12)&79);
  let press=key&!s(12);w(12,key);
  if press&128!=0&&s(9)==0{let next=s(60)+1;w(60,if next>s(61)||s(7)==0{0}else{next})}
   time70();gates();advance_level();pet();
  if s(6)>0{
   if press&32!=0&&key&128==0&&s(1)!=0{use_gate()}
-  if s(39)==0{motion(key)}if s(39)!=0{return}
+  if key&15!=0&&s(39)==0{motion(key,false)}if s(39)!=0{return}
  }
- draw_scene(true)
+ if s(141)==3{w(141,0);w(127,1)}
+ // Plus de 16 acteurs actifs. Avec les sept entrées de cache principal,
+ // projeter le demi-angle puis le cap final. Pendant le remplissage
+ // interpoler les positions réelles des acteurs à cap constant.
+ if s(143)>0x1420&&s(19)==2&&s(1)!=0&&s(98)==0&&s(6)!=0&&(key&79==4||key&79==8){w(142,if s(130)>=7{256}else{257})}
+ draw_scene(true,false);
+ w(140,lines());
+ // Démarrer les intersections avant la bascule. Les écritures ne
+ // commenceront qu’après release_page, y compris sur le pas court.
+ if s(19)>=3&&(s(139)!=1||s(140)<189&&!guard())&&s(140)<234&&since(h(0x100200),now)==0{
+  between(true,false)
+ }
+ if s(19)<3{
+  let age=since(h(0x100200),now);
+  if age==1&&(lines()<238||s(142)>=256)||age==0&&s(139)!=0&&(s(140)==0||s(140)>=241){
+   between(true,false);
+   retry_turn()
+  }
+ }
 }
-#[inline(never)] unsafe fn draw_scene(playing:bool){
+#[inline(never)] unsafe fn retry_turn(){
+ if s(120)==255&&since(h(0x100200),s(16))==2&&lines()<24&&axes()&15!=0{
+  w(120,0);between(false,true)
+ }
+}
+#[inline(never)] unsafe fn release_page()->bool{
+ // P40. Le VBlank publie la page principale même au milieu du DDA.
+ let start=s(16);
+ let goal=cadence::release_tick(s(19));
+ while since(h(0x100200),start)<goal{}
+ if s(127)!=2{return false}
+ w(127,0);true
+}
+// En rotation sur place, les deux banques couvrent aussi les cases
+// de dépôt les plus proches. Une seule empreinte pour les deux banques.
+// Repli sur la liste normale en déplacement et au bord de la carte.
+#[inline(never)] unsafe fn prepare_drops()->i32{
+ if s(12)&67!=0{
+  if s(135)!=0{w(130,0);w(133,0);w(135,0)}
+  return 0
+ }
+ let x=s(124)>>8;let y=s(125)>>8;
+ let dir=((s(126)+32)>>6)&3;
+ let a=x-1+if dir==0{2}else if dir==2{-2}else{0};
+ let b=y-1+if dir==1{2}else if dir==3{-2}else{0};
+ let id=if a<1||a>60||b<1||b>60{0}else{(b<<6)+a};
+ if id!=s(135){w(130,0);w(133,0);w(135,id)}
+ id
+}
+#[inline(never)] unsafe fn clear_seen(){
+ let mut j=h(SEEN);
+ while j!=0{pb(SEEN+258+(h(SEEN+j*2)>>3),0);j-=1}
+ put(SEEN,0)
+}
+// Seuls les rayons sont mémorisés pendant le relâchement du stick.
+ // La clé de rappel vérifie position et angle. Restaurer le rayon d'action.
+#[inline(never)] unsafe fn warm_turn(){
+ let reach=s(21);let px=s(22);let py=s(23);
+ let z=h(HITS+256);let e=h(HITS+260);let f=h(HITS+262);
+ w(126,(s(4)+if s(142)==4{4}else{252})&255);
+ draw_scene(false,true);
+ w(126,s(4));w(21,reach);w(22,px);w(23,py);w(92,0);
+ put(HITS+256,z);put(HITS+260,e);put(HITS+262,f)
+}
+#[inline(never)] unsafe fn draw_scene(playing:bool,warm:bool){
+ // 124..126 = origine du rendu (0x100308..0x10030c).
+ if !warm&&s(120)==0{w(124,s(2));w(125,s(3));w(126,s(4))}
  // Position optique indépendante du joueur. Conserver la collision
  // de la grille si un mur empêche le recul complet.
- let u=(0x11400+(s(4)<<2)) as *const i16;
+ if playing&&s(142)==256{w(126,(s(4)+if s(12)&4!=0{254}else{2})&255)}
+ let u=(0x11400+(s(126)<<2)) as *const i16;
  // Le recul s'arrête au dernier point libre dans la direction de visée.
  // Le premier essai suffit sauf au contact d'un obstacle derrière le joueur.
  let cx=rd(u) as i32;
@@ -956,48 +1207,96 @@ extern "C"{fn fog(src:i32);}
  let mut reach=87;
  let mut free=0;
  let mut blocked=88;
- let mut px=s(2);
- let mut py=s(3);
+ let mut px=s(124);
+ let mut py=s(125);
  loop{
   let dx=(mul(cx,reach)+2048)>>12;
   let dy=(mul(cy,reach)+2048)>>12;
-  let (ex,ey)=slide(&*(MAP as *const Map),s(2) as u16,s(3) as u16,(-dx) as i16,(-dy) as i16,1);
-  if ex as i32==s(2)-dx&&ey as i32==s(3)-dy{
+  let (ex,ey)=slide(&*(MAP as *const Map),s(124) as u16,s(125) as u16,(-dx) as i16,(-dy) as i16,1);
+  if ex as i32==s(124)-dx&&ey as i32==s(125)-dy{
    px=ex as i32;py=ey as i32;free=reach;
   }else{blocked=reach}
   if blocked-free<=1{break}
   reach=(free+blocked)>>1
  }
  w(21,free);w(22,px);w(23,py);
+ // Même origine après collision pour DDA, cache et objets.
+ let px=s(22);let py=s(23);
  let pose=(px<<16)|py;
- let rays=0x20000+(s(4)<<9);
+ let rays=0x20000+(s(126)<<9);
  // Les intersections restent valables tant que ni la caméra ni la carte
  // n'ont changé. Les deux pages sont invalidées à chaque changement.
- let page=pages().back() as i32;
- if s(92)==0||s(93)!=px||s(94)!=py||s(95)!=s(4){
-  (&mut *(SEEN as *mut Sight)).clear();
-  pet();grid32(MAP,rays,HITS,SEEN,pose);
-  grid32(MAP,rays+256,HITS+256,SEEN,pose);pet();
-  w(92,1);w(93,px);w(94,py);w(95,s(4));w(96,0);w(97,0)
+ if s(92)==0||s(93)!=px||s(94)!=py||s(95)!=s(126){
+  // P41. Les marques occupent un bit par case. Toutes les cases
+  // touchées sont dans la liste. On peut effacer un octet entier.
+  clear_seen();
+  // En translation, la pose intermédiaire ne sera normalement
+  // plus visitée. Éviter la recherche et la copie des 512 octets.
+  let transient=s(120)!=0&&s(120)&67!=0;
+  let block=if transient{0}else{prepare_drops()};
+  if s(130)==0&&s(133)==0{w(137,0)}
+  if transient||ir68_recall(pose,s(126))==0{
+   let tag=MAP+(block<<3)+7;
+   if block!=0{ir68_tag(tag)}
+   pet();grid32(MAP,rays,HITS,SEEN,pose);
+   if (warm&&s(142)!=256&&lines()>116)||late(120){if block!=0{ir68_untag(tag)}return}
+   grid32(MAP,rays+256,HITS+256,SEEN,pose);pet();
+   if block!=0{ir68_untag(tag)}
+   if block!=0&&h(SEEN)==128{
+    if warm&&s(142)!=256{return}
+    // Ne jamais évincer un objet du décor en cas de liste saturée.
+    clear_seen();w(135,0);w(130,0);w(133,0);
+    grid32(MAP,rays,HITS,SEEN,pose);
+    grid32(MAP,rays+256,HITS+256,SEEN,pose)
+   }else if !transient{ir68_store(pose,s(126))}
+  }
+  w(92,1);w(93,px);w(94,py);w(95,s(126));w(96,0);w(97,0)
  }
+ if warm{return}
+ // Les listes sont en RAM et ne touchent ni la VRAM ni le SCB3.
+ // Utiliser les lignes libres pendant que la page principale attend le VBlank.
+ w(132,0);
+ if s(127)!=0{
+  if !playing&&s(127)==1{visible();w(132,1)}
+  if !release_page(){return}
+  // La principale est publiée. Annuler avant la première écriture
+  // si la rotation calculée avant VBlank vient d'être inversée.
+  if !playing&&s(19)==2&&s(120)<128&&s(120)!=axes()&&lines()<22{
+   w(120,255);return
+  }
+ }
+ let page=pages().back() as i32;
  if s(48)!=0{w(96,0);w(97,0)}
  let bank=if page==0{96}else{97};
  if s(bank)==0{
   let table=if s(48)==0{0x11800}else{0x4d000+((s(48)-1)<<9)};
+  if late(if s(19)==2&&s(143)<=0x1420&&(s(140)<195||s(140)>=241){164}else{154}){return}
   wall64(HITS,PAGE+44,0x19800,page+21,table);
   if s(48)==0{w(bank,1)}
  }
- if playing{zones()}ir68_candidates();
- if !playing{actor(page);w(1,if s(1)==65535{2}else{s(1)+1});return}
+ if late(if s(19)==2&&s(143)<=0x1420&&(s(140)<195||s(140)>=241){225}else if s(34)>80&&s(132)==0{180}else{204}){return}
+ w(138,65535);
+ if playing{zones()}if s(120)==0{ir68_candidates()}
+ if !playing{actor(page);if s(120)!=0{return}w(1,if s(1)==65535{2}else{s(1)+1});return}
  let key=s(12);
  if s(9)>0{w(9,s(9)-1)}
  if s(13)>0{w(13,s(13)-1)}
  if s(14)>0{w(14,s(14)-1)}
  if s(15)>0{w(15,s(15)-1)}
  if s(9)==0&&s(7)==0{w(60,0)}let fire=key&16!=0&&s(9)==0&&s(6)>0;
- if fire{shoot(cx,cy)}
+ if fire{
+  if s(142)==256{
+   let aim=(0x11400+(s(4)<<2)) as *const i16;
+   shoot(rd(aim) as i32,rd(aim.add(1)) as i32)
+  }else{shoot(cx,cy)}
+ }
+ // Pour une caméra fixe, projeter les acteurs entre leurs deux positions
+ // réelles, puis à la position finale. Ni déplacement supplémentaire ni IA.
+ if s(19)<3&&s(98)==0&&s(1)!=0&&(key&15==0||s(142)==257)&&s(6)>0{
+  ir68_snapshot();w(122,1)
+ }
  if s(6)>0{advance_actors()}pet();
- actor(page);hud();w(107,key);w(1,if s(1)==65535{2}else{s(1)+1});
+ actor(page);w(122,0);hud();w(107,key);w(1,if s(1)==65535{2}else{s(1)+1});
 }
 
 

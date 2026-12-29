@@ -4,11 +4,12 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd)
 P=$ROOT/ir68
 mkdir -p "$ROOT/build"
-W=$(mktemp -d "$ROOT/build/r31.XXXXXXXX")
+W=$(mktemp -d "$ROOT/build/p44.XXXXXXXX")
 echo "Dossier de compilation : $W"
 m=$W/m68k
 mkdir -p "$m"
 cp -R "$ROOT/src/." "$W/"
+cp "$ROOT/ir68/ir68_fps/cadence.rs" "$W/cadence.rs"
 export IR68_AS="$W/adapter.py" IR68_VASM="${IR68_VASM:-vasmm68k_mot}"
 export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$W" TEMP="$W" TMP="$W"
 chmod +x "$W/adapter.py"
@@ -75,12 +76,13 @@ cd "$W"
 m68k-linux-gnu-as -m68000 -o bridge.o bridge.s
 m68k-linux-gnu-ld -T map.ld -Map=game.map --gc-sections game.o bridge.o "$m/libir68_arcade.rlib" "$m/libir68_2d.rlib" "$m/libir68_fps.rlib" "$m/libir68_3d.rlib" "$m/libpad68.rlib" -o game.elf
 m68k-linux-gnu-objcopy -O binary game.elf rust.bin
-m68k-linux-gnu-nm game.elf | awk '$3=="ir68_init"{print "INIT_RUST equ $"$1} $3=="ir68_frame"{print "FRAME_RUST equ $"$1} END{print "RAM_BYTES equ 0"}' > symbols.inc
+m68k-linux-gnu-nm game.elf | awk '$3=="ir68_scb3_100400_96_100800_64"{print "FLIP_PAGE equ $"$1} $3=="ir68_init"{print "INIT_RUST equ $"$1} $3=="ir68_frame"{print "FRAME_RUST equ $"$1} END{print "RAM_BYTES equ 0"}' > symbols.inc
 sed -e '/IR68 AUDIO LAB/r softdip.inc' -e '/IR68 AUDIO LAB/d' -e '/dcb.b 48,0/d' -e '/ifd IR68_ARITH/,$d' -e '/addq.w #1,[$]100200/r protection.inc' "$W/startup.s.in" > startup.s
 sed -i -e '/^irq2:/a\    move.w $100206.l,$401ffe.l' -e '/^    jsr INIT_RUST.l/a\    move.w #0,$3c0008\n    move.w  #47568,$3c000a\n    move.w #$50,$3c0006' -e '/^\.loop:/a\    move.w $100200.l,d0\n.await_vbl:' -e '/^    stop /a\    cmp.w $100200.l,d0\n    beq.s .await_vbl' startup.s
 sed 's/^    dc.w 2$/    dc.w 44/;s/\$100000,\$100100/\$200000,\$100100/' "$W/header.inc.in" >header.inc
 "$IR68_VASM" -m68000 -quiet -Fbin -o start.bin startup.s
 pasmo --bin ym2610.asm mute.bin
+python3 "$ROOT/ir68/ir68_codegen/vram68.py" game.elf --startup start.bin >vram32.json || { cat vram32.json >&2; exit 1; }
 
 mkdir -p "$ROOT/kit/moteur"
 cp rust.bin start.bin center.bin angles.bin mute.bin "$ROOT/kit/moteur/"

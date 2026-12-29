@@ -77,6 +77,13 @@ const REACH:i32=0x100c00;
  let m=MAP+(cell(h(a),h(a+2))<<3);
  if id==3{w(68,1)}
  if b(m+7)!=0{if id==3{w(8,s(8)|1)}return}
+ // Les cases suivies ont déjà leur place exacte dans la liste des
+ // rayons. Un dépôt ailleurs invalide les deux banques de visibilité.
+ // Comme dans la version de référence, un objet déposé après le
+ // lancer des rayons rejoint la liste à la projection suivante.
+ w(138,(m-MAP)>>3);
+ let d=((m-MAP)>>3)-s(135);
+ if s(135)==0||d<0||d>130||d&63>2{w(130,0);w(133,0);w(92,0)}
  if id==2&&s(61)<2{pb(m+5,15);pb(m+7,29)}
  else if id==3{pb(m+5,8);pb(m+7,22)}
  else{pb(m+5,22);pb(m+7,28)}

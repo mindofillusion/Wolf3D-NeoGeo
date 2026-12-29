@@ -1,0 +1,6 @@
+Pages Intervals { pending: None, samples: 41187, max_gap: 3, over_two: 25, over_three: 0 }
+Pixels Intervals { pending: None, samples: 40487, max_gap: 58, over_two: 527, over_three: 157 }
+64045 fenêtres, minimum 30, sous 30 = 0
+Pages Intervals { pending: None, samples: 39815, max_gap: 2, over_two: 0, over_three: 0 }
+Pixels Intervals { pending: None, samples: 39113, max_gap: 58, over_two: 504, over_three: 153 }
+64045 fenêtres, minimum 33, sous 30 = 0

@@ -3,27 +3,31 @@
  .text
  .global ir68_candidates
 ir68_candidates:
+ | La vue intercalaire ne traite ni l'IA ni le tir.
+ tst.w 0x100300
+ bne.w .Lcamera_only
  movem.l %d2-%d7/%a2-%a4,-(%sp)
  movea.l #0x10c200,%a0
  movea.l #0x101000,%a1
  movea.l #0x101200,%a2
  movea.l #0x101400,%a3
  movea.l #0x100c00,%a4
- move.w 0x100214,%d4
- move.w 0x100216,%d5
+ move.w 0x100308,%d4
+ move.w 0x10030a,%d5
  sub.w #4150,%d4
  sub.w #4150,%d5
+ move.w #8300,%d6
  move.w 0x100254,%d7
  beq.s 5f
  subq.w #1,%d7
 1:
  move.w (%a0),%d0
  sub.w %d4,%d0
- cmpi.w #8300,%d0
+ cmp.w %d6,%d0
  bhi.s 4f
  move.w 2(%a0),%d1
  sub.w %d5,%d1
- cmpi.w #8300,%d1
+ cmp.w %d6,%d1
  bhi.s 4f
  move.w %a0,(%a1)+
  tst.w 8(%a0)
@@ -51,7 +55,38 @@ ir68_candidates:
  clr.w (%a1)
  clr.w (%a2)
  clr.w (%a3)
+ move.w %a3,0x10032e
  movem.l (%sp)+,%d2-%d7/%a2-%a4
+ rts
+
+ .Lcamera_only:
+ movem.l %d2-%d4,-(%sp)
+ movea.l #0x10c200,%a0
+ movea.l #0x101000,%a1
+ move.w 0x100308,%d2
+ move.w 0x10030a,%d3
+ sub.w #4150,%d2
+ sub.w #4150,%d3
+ move.w #8300,%d1
+ move.w 0x100254,%d4
+ beq.s 3f
+ subq.w #1,%d4
+1:
+ move.w (%a0),%d0
+ sub.w %d2,%d0
+ cmp.w %d1,%d0
+ bhi.s 2f
+ move.w 2(%a0),%d0
+ sub.w %d3,%d0
+ cmp.w %d1,%d0
+ bhi.s 2f
+ move.w %a0,(%a1)+
+2:
+ lea 32(%a0),%a0
+ dbra %d4,1b
+3:
+ clr.w (%a1)
+ movem.l (%sp)+,%d2-%d4
  rts
 
 | Intersection du couloir de tir avec les ennemis vivants.
@@ -120,10 +155,10 @@ ir68_tick_list:
  movea.l #0x101400,%a2
  move.w 0x100252,%d2
 1:
- moveq #0,%d0
+ moveq #16,%d0
+ swap %d0
  move.w (%a2)+,%d0
  beq.s 5f
- ori.l #0x100000,%d0
  movea.l %d0,%a0
  move.w 10(%a0),%d1
  cmp.w %d2,%d1
@@ -238,22 +273,38 @@ ir68_open:
  beq.s 9f
  cmp.l %d1,%d0
  bhi.s 8f
- beq.s 10f
- tst.b (%a0,%d4.w)
+ bne.s .LclearX
+ | Au coin exact, les deux faces de départ doivent être libres.
+ | Conserver le test de phase Rust en présence de porte.
+ tst.b (%a0,%d5.w)
  bne.s 10f
+.LclearX:
+ move.b (%a0,%d4.w),%d7
+ bne.s .Lobstacle
  adda.l %a2,%a0
  add.l %d3,%d0
  dbra %d6,7b
  bra.s 10f
 8:
- tst.b (%a0,%d5.w)
- bne.s 10f
+ move.b (%a0,%d5.w),%d7
+ bne.s .Lobstacle
  adda.l %a3,%a0
  add.l %d2,%d1
  dbra %d6,7b
  bra.s 10f
 9:
  moveq #1,%d0
+ bra.s 11f
+.Lobstacle:
+ | Un mur plein termine immédiatement le test. La phase d'une porte
+ | et les intersections exactes aux angles restent calculées par Rust.
+ cmpi.b #10,%d7
+ beq.s 10f
+ cmpi.b #12,%d7
+ beq.s 10f
+ cmpi.b #56,%d7
+ beq.s 10f
+ moveq #-1,%d0
  bra.s 11f
 10:
  moveq #0,%d0
@@ -380,6 +431,21 @@ ir68_walk:
 9:
  movem.l (%sp)+,%d2-%d4
  rts
+| Au repos de la caméra, deux poses du même déplacement validé.
+| 120 couples X/Y maximum après le journal de la grille.
+ .global ir68_snapshot
+ir68_snapshot:
+ move.w 0x100254,%d0
+ beq.s 2f
+ subq.w #1,%d0
+ lea 0x10c200,%a0
+ lea 0x101a00,%a1
+1:
+ move.l (%a0),(%a1)+
+ lea 32(%a0),%a0
+ dbra %d0,1b
+2:
+ rts
 | Projection mobile identique à WorldView avec focale 219 et origine 160.
 | d4,d5 = cos,sin, d6,d7 = caméra. Les produits restent en Q20.
  .global ir68_mobile
@@ -391,38 +457,57 @@ ir68_mobile:
  add.w %d0,%d0
  movea.l #0x10a002,%a1
  adda.w %d0,%a1
+ lea 0x102007,%a2
 .Lseen:
  move.w -(%a1),%d1
+ cmp.w 0x100324,%d1
+ beq.s 2f
+ | Une case proche enregistrée pour un éventuel dépôt reste invisible
+ | tant qu'aucun objet réel ne s'y trouve.
+ move.w %d1,%d2
+ lsl.w #3,%d2
+ tst.b (%a2,%d2.w)
+ beq.s 2f
  ori.w #4096,%d1
  move.w %d1,-(%a0)
+2:
  subq.w #2,%d0
  bne.s .Lseen
 .Lnoseen:
  movea.l #0x100900,%a3
+ move.w #4096,%d0
+ .irp k,0,8,16,24,32,40,48,56,64
+ move.w %d0,\k(%a3)
+ .endr
+ move.l %a3,-(%sp)
  movea.l #0x4b000,%a4
  movea.l #0x100600,%a5
  movea.l #0x11400,%a6
- move.w 0x100218,%d0
+ move.w 0x10030c,%d0
  lsl.w #2,%d0
  move.w (%a6,%d0.w),%d4
  move.w 2(%a6,%d0.w),%d5
  move.w 0x10023c,%d6
  move.w 0x10023e,%d7
- move.w 0x100214,%d0
+ move.w 0x100308,%d0
  sub.w %d6,%d0
  muls.w %d4,%d0
- move.w 0x100216,%d1
+ move.w 0x10030a,%d1
  sub.w %d7,%d1
  muls.w %d5,%d1
  add.l %d1,%d0
  movea.l %d0,%a6
+ | Dernière profondeur retenue, avant arrondi Q20 vers Q8.
+ move.l #16775168,72(%a3)
+ move.w #6240,76(%a3)
+ move.w 0x100304,78(%a3)
 .Lagain:
- moveq #0,%d0
+ moveq #16,%d0
+ swap %d0
  move.w (%a0)+,%d0
- beq.w .Lreturn
- tst.w %d0
  bmi.s .Lmobile
- movea.l %d0,%a1
+ beq.w .Lreturn
+ movea.w %d0,%a1
  move.w %d0,%d1
  andi.w #63,%d0
  lsl.w #8,%d0
@@ -431,29 +516,53 @@ ir68_mobile:
  lsl.w #2,%d1
  addi.w #128,%d1
  bra.s .Lpoint
+.Ldiscard:
+ bra.s .Lagain
 .Lmobile:
- ori.l #0x100000,%d0
  movea.l %d0,%a1
  move.w (%a1),%d0
  move.w 2(%a1),%d1
+ tst.w 78(%a3)
+ bne.s .Laverage
+ sub.w %d6,%d0
+ sub.w %d7,%d1
+ move.w 76(%a3),%d2
+ cmp.w %d2,%d0
+ bgt.s .Ldiscard
+ cmp.w %d2,%d1
+ bgt.s .Ldiscard
+ neg.w %d2
+ cmp.w %d2,%d0
+ blt.s .Ldiscard
+ cmp.w %d2,%d1
+ blt.s .Ldiscard
+ bra.s .Ldot
+.Laverage:
+ move.w %a1,%d2
+ sub.w #0xc200,%d2
+ lsr.w #3,%d2
+ lea 0x101a00,%a2
+ add.w (%a2,%d2.w),%d0
+ add.w 2(%a2,%d2.w),%d1
+ lsr.w #1,%d0
+ lsr.w #1,%d1
 .Lpoint:
  sub.w %d6,%d0
  sub.w %d7,%d1
+.Ldot:
  move.w %d0,%d2
  muls.w %d4,%d2
  move.w %d1,%d3
  muls.w %d5,%d3
  add.l %d3,%d2
  cmp.l %a6,%d2
- ble.w .Lagain
+ ble.s .Ldiscard
+ cmp.l 72(%a3),%d2
+ bhs.s .Ldiscard
  move.l %d2,%d3
  addi.l #2048,%d3
- lsr.l #8,%d3
- lsr.l #4,%d3
- cmpi.w #4095,%d3
- bhi.w .Lagain
- cmp.w 56(%a3),%d3
- bhs.w .Lagain
+ swap %d3
+ rol.l #4,%d3
  cmpi.w #48,%d3
  blo.w .Lagain
  cmpa.l #0x100000,%a1
@@ -477,16 +586,60 @@ ir68_mobile:
  addi.l #256,%d0
  lsr.l #8,%d0
  lsr.l #1,%d0
+ | Ecarter avant division les mobiles dont même le bord reste hors champ.
+ | Unités Q11. 3/4 > 160/219. Demi-largeur des SS vivants <= 16
+ | texels sur 64, autres silhouettes <= 32. Marge pour les arrondis.
+ | La géométrie des surfaces au sol conserve le test complet.
+ move.l %d2,%d1
+ lsr.l #2,%d1
+ sub.l %d2,%d1
+ add.l %d0,%d1
+ cmpi.l #536,%d1
+ ble.s .Lproject
+ cmpa.l #0x100000,%a1
+ blo.s .Lwide
+ tst.w 8(%a1)
+ beq.s .Lwide
+ cmpi.w #2,14(%a1)
+ beq.w .Lagain
+ cmpi.l #1068,%d1
+ bgt.w .Lagain
+ bra.s .Lproject
+.Lwide:
  move.w %d3,%d1
  addi.w #64,%d1
  lsl.w #3,%d1
  cmp.w %d1,%d0
  bhi.w .Lagain
+.Lproject:
  mulu.w #219,%d0
  move.l %d2,%d1
  lsr.l #1,%d1
  add.l %d1,%d0
  divu.w %d2,%d0
+ | Pour un SS mobile en bord de champ, la largeur maximale se
+ | déduit du même facteur que dans upright. Arrondir vers le haut
+ | la demi-largeur pour inclure le dernier pixel du bord gauche.
+ cmpi.w #160,%d0
+ bls.s .Lside
+ cmpa.l #0x100000,%a1
+ blo.s .Lside
+ cmpi.w #2,14(%a1)
+ bne.s .Lside
+ tst.w 8(%a1)
+ beq.s .Lside
+ move.w %d3,%d1
+ lsl.w #3,%d1
+ move.l %a1,-(%sp)
+ movea.l #0x71e04,%a1
+ move.w (%a1,%d1.w),%d1
+ movea.l (%sp)+,%a1
+ addi.w #24,%d1
+ lsr.w #5,%d1
+ addi.w #160,%d1
+ cmp.w %d1,%d0
+ bhs.w .Lagain
+.Lside:
  cmpa.l #0,%a2
  bge.s .Lright
  neg.w %d0
@@ -497,20 +650,24 @@ ir68_mobile:
  cmpi.w #480,%d0
  bge.w .Lagain
  move.w %d0,%d1
- bsr.s .Ltest
+ bsr.w .Ltest
  bls.s .Lkeep
  cmpa.l #0x100000,%a1
  blo.w .Lagain
  move.w %d0,%d1
  subi.w #26,%d1
- bsr.s .Ltest
+ bsr.w .Ltest
  bls.s .Lkeep
  move.w %d0,%d1
  addi.w #26,%d1
- bsr.s .Ltest
+ bsr.w .Ltest
  bhi.w .Lagain
 .Lkeep:
- lea 56(%a3),%a2
+ | Le sommet courant évite de décaler les sentinelles à chaque insertion.
+ movea.l (%sp),%a2
+ cmpa.l #0x100940,%a2
+ bhs.s .Linsert
+ addq.l #8,(%sp)
 .Linsert:
  cmpa.l %a3,%a2
  beq.s .Lplace
@@ -524,7 +681,6 @@ ir68_mobile:
  move.w %d3,(%a2)
  move.w %d0,2(%a2)
  move.w %a1,%d0
- tst.w %d0
  bmi.s .Lindex
  subi.w #0x1000,%d0
  bra.s .Lstore
@@ -532,6 +688,21 @@ ir68_mobile:
  subi.w #0xb200,%d0
 .Lstore:
  move.w %d0,4(%a2)
+ | L'insertion peut modifier le neuvième rang, jamais l'ordre des ex æquo.
+ | Le seuil de rejet reste inchangé tant que la liste n'est pas pleine.
+ cmpi.w #4096,64(%a3)
+ beq.w .Lagain
+ moveq #0,%d0
+ move.w 64(%a3),%d0
+ move.w %d0,%d1
+ lsr.w #1,%d1
+ add.w %d0,%d1
+ addi.w #96,%d1
+ move.w %d1,76(%a3)
+ swap %d0
+ lsr.l #4,%d0
+ subi.l #2048,%d0
+ move.l %d0,72(%a3)
  bra.w .Lagain
 .Ltest:
  tst.w %d1
@@ -548,6 +719,7 @@ ir68_mobile:
  cmp.w (%a5,%d2.w),%d3
  rts
 .Lreturn:
+ addq.l #4,%sp
  movem.l (%sp)+,%d2-%d7/%a2-%a6
  rts
 
@@ -612,6 +784,8 @@ ir68_begin_spans:
  .rept 32
  move.l %d0,(%a0)+
  .endr
+ | 100a00..100a7f est réservé à la hauteur précédente des objets.
+ move.l %d0,0x1009f2
  move.w %d0,0x100a80
  rts
 ir68_book:
@@ -657,10 +831,44 @@ ir68_book:
  lsl.w #4,%d1
  add.w %d0,%d1
  ble.w .Lreject
+ | P42. Les deux pages réservent au plus 64 bandes d'objets.
+ | Si les 32 murs centraux font au plus trois rangées, ils sont
+ | terminés à la ligne 122, y compris pendant la chute. En dessous,
+ | même 64 bandes d'objets + les 32 murs restants tiennent sur 96.
+ | Tester une fois par page, uniquement lorsqu'une surface en profite.
+ cmpi.w #122,%d0
+ blo.s .Lnormal
+ tst.w 0x1009f4
+ bmi.w .Lfree
+ bne.s .Lnormal
+ lea 0x10044c,%a0
+ moveq #0,%d6
+ .rept 32
+ or.w (%a0)+,%d6
+ .endr
+ move.w #1,0x1009f4
+ andi.w #60,%d6
+ bne.s .Lnormal
+ neg.w 0x1009f4
+ bra.w .Lfree
+.Lnormal:
  lea 0x100a80,%a1
  lea 2(%a1),%a0
  move.w %d2,%d3
  move.w %d2,%d4
+ | Tant que le total des bandes est inférieur ou égal à 32, le
+ | chevauchement le plus défavorable est déjà couvert.
+ move.w 0x1009f2,%d5
+ add.w %d2,%d5
+ cmpi.w #32,%d5
+ bhi.s .Lfull
+ move.w (%a1),%d5
+ add.w %d5,%d5
+ adda.w %d5,%a0
+ add.w %d5,%d5
+ adda.w %d5,%a0
+ bra.s .Laccept
+.Lfull:
  move.w (%a1),%d5
  beq.s .Lcheck
 .Loverlap:
@@ -690,10 +898,12 @@ ir68_book:
  cmpi.w #32,%d4
  bhi.s .Lreject
 .Laccept:
+ add.w %d2,0x1009f2
  move.w %d0,(%a0)+
  move.w %d1,(%a0)+
  move.w %d2,(%a0)
  addq.w #1,(%a1)
+.Lfree:
  moveq #1,%d0
  bra.s .Ldone
 .Lreject:
@@ -715,7 +925,6 @@ ir68_emit:
  movea.l 84(%sp),%a3
  lea 0x100600,%a4
  lea 0x4b000,%a5
- lea 0x100940,%a6
  move.w #128,%d0
  move.w 58(%sp),%d1
  move.w 90(%sp),%d2
@@ -723,6 +932,19 @@ ir68_emit:
  move.w 50(%sp),%d4
  move.w 66(%sp),%d5
  subq.w #1,%d5
+ | Avancer le cache en même temps que le numéro de bande,
+ | y compris pour les bandes cachées. Aucun groupe ne change de page.
+ move.w %d4,%d7
+ andi.w #63,%d7
+ add.w %d7,%d7
+ lea 0x10b030,%a6
+ cmpi.w #256,%d4
+ blo.s 7f
+ lea 0x101e30,%a6
+7:
+ adda.w %d7,%a6
+ add.w %d7,%d7
+ adda.w %d7,%a6
 .Lstrand:
  cmpi.w #320,%d1
  bge.w .Lend
@@ -731,9 +953,12 @@ ir68_emit:
  andi.w #255,%d0
  lsr.w #8,%d6
  beq.w .Lhidden
+ tst.w %d1
+ bpl.s 8f
  move.w %d6,%d7
  add.w %d1,%d7
  ble.w .Lhidden
+8:
  move.w %d6,%d7
  lsr.w #1,%d7
  add.w %d1,%d7
@@ -767,21 +992,49 @@ ir68_emit:
  lsl.w #6,%d7
  move.w %d7,(%a0)
  move.w 74(%sp),(%a2)
+ | Le contrôleur relit la même colonne tant que la source,
+ | le format et la palette restent tous trois identiques.
  move.w 82(%sp),%d7
- bne.s .Lsurface
+ bne.s .LcheckSurface
+ cmpa.l (%a6),%a3
+ bne.s .LupdateTile
+ cmp.w 4(%a6),%d2
+ bne.s .LupdateTile
+ lea 32(%a3),%a3
+ bra.w .Lnext
+.LupdateTile:
+ move.l %a3,(%a6)
+ move.w %d2,4(%a6)
  .rept 16
  move.w (%a3)+,(%a1)
- move.w %d2,(%a1)
+ | Même port. Le déplacement impose 12 cycles au lieu de 8.
+ move.w %d2,2(%a0)
  .endr
  bra.w .Lnext
+.LcheckSurface:
+ | Adresse de ROM >= 0x80000 pour un objet debout. Une surface
+ | utilise le mot de poids fort inversé pour coder la hauteur.
+ not.w %d7
+ cmp.w (%a6),%d7
+ bne.s .LupdateSurface
+ cmpa.w 2(%a6),%a3
+ bne.s .LupdateSurface
+ cmp.w 4(%a6),%d2
+ beq.w .Ladvance
+.LupdateSurface:
+ move.w %d7,(%a6)
+ move.w %a3,2(%a6)
+ move.w %d2,4(%a6)
+ not.w %d7
+ lea 0x100940,%a5
 .Lsurface:
  cmpi.w #16,%d7
  beq.s .Llong
  cmpi.w #8,%d7
  beq.s .Lmedium
- cmpi.b #8,(%a6,%d4.w)
+ cmpi.b #8,(%a5,%d4.w)
  bne.s .Lshort
- move.b #4,(%a6,%d4.w)
+ move.b #4,(%a5,%d4.w)
  move.w %a3,%d7
  .rept 4
  move.w %d7,(%a1)
@@ -795,12 +1048,12 @@ ir68_emit:
  move.w #0,(%a1)
  nop
  .endr
- bra.w .Ladvance
+ bra.w .Lrestore
 .Lshort:
  move.w %a3,%d7
  bra.w .Lrows4
 .Lmedium:
- move.b #8,(%a6,%d4.w)
+ move.b #8,(%a5,%d4.w)
  move.w %a3,%d7
  bra.s .Lrows8
 .Llong:
@@ -825,6 +1078,9 @@ ir68_emit:
  move.w %d2,(%a1)
  nop
  .endr
+ | Toutes les surfaces doivent restaurer la table des rayons.
+.Lrestore:
+ lea 0x4b000,%a5
  bra.s .Ladvance
 .Lhidden:
  tst.w 82(%sp)
@@ -834,10 +1090,225 @@ ir68_emit:
 .Ladvance:
  adda.w 82(%sp),%a3
 .Lnext:
+ addq.l #6,%a6
  addq.w #1,%d4
  addq.l #2,%a2
  add.w %d6,%d1
  dbra %d5,.Lstrand
 .Lend:
  movem.l (%sp)+,%d2-%d7/%a2-%a6
+ | Seule la tête du groupe touche le groupe suivant. Une bande
+ | coupée à gauche laisse un mot nul dans le tampon de cette page.
+ | Renvoyer exactement 0 ou 1 sur 32 bits, jamais le masque SEQ.
+ movea.l 8(%sp),%a0
+ moveq #0,%d0
+ tst.w (%a0)
+ bne.s .Loccupied
+ moveq #1,%d0
+.Loccupied:
+ rts
+
+| Deux banques de sept et six entrées de 560 octets. Les 64 intersections et jusqu'à 20 cellules
+| visibles, sans aucune image. Dépassement = ignorer la mise en cache.
+| Principales après AREA, les positions et REACH (128 octets). Intermédiaires dans
+| 10a310..10b02f, après les 512 octets des marques compactes.
+ .global ir68_store,ir68_recall
+ir68_recall:
+ | P44. Les angles multiples de 4 vont toujours dans les sept entrées
+ | principales et les demi-angles dans les six autres, quel que soit
+ | l'ordre de présentation en combat.
+ lea 0x10e200,%a0
+ move.w 0x100314,%d0
+ btst #1,0x10030d
+ beq.s 9f
+ lea 0x10a310,%a0
+ move.w 0x10031a,%d0
+9:
+ tst.w %d0
+ beq.s .Lempty
+ subq.w #1,%d0
+ move.l 4(%sp),%d1
+.Lfind:
+ cmp.l (%a0),%d1
+ bne.s .Lother
+ move.w 10(%sp),%d1
+ cmp.w 4(%a0),%d1
+ beq.s .Lfound
+ move.l 4(%sp),%d1
+.Lother:
+ lea 560(%a0),%a0
+ cmpa.l #0x10ecf0,%a0
+ bne.s .Lmore
+ lea 0x101c00,%a0
+ bra.s .LcountPose
+.Lmore:
+ cmpa.l #0x101e30,%a0
+ bne.s .LcountPose
+ lea 0x100c80,%a0
+.LcountPose:
+ dbra %d0,.Lfind
+.Lempty:
+ moveq #0,%d0
+ rts
+.Lfound:
+ addq.l #6,%a0
+ lea 0x10a000,%a1
+ move.w (%a0)+,%d0
+ move.w %d0,(%a1)+
+ beq.s 2f
+ subq.w #1,%d0
+1:
+ move.w (%a0)+,%d1
+ move.w %d1,(%a1)+
+ | Le rappel restitue une liste complète. Pas de nouveau rayon
+ | avant la prochaine remise à zéro, donc aucune marque à remettre.
+ dbra %d0,1b
+2:
+ lea 0x100600,%a1
+ bra.w .Ltransfer
+ir68_store:
+ move.w 0x10a000,%d1
+ cmpi.w #20,%d1
+ bhi.w .Lskipcache
+ lea 0x100314,%a0
+ lea 0x10e200,%a1
+ btst #1,0x10030d
+ beq.s 8f
+ lea 0x10031a,%a0
+ lea 0x10a310,%a1
+8:
+ move.w (%a0),%d0
+ cmpi.w #6,%d0
+ blo.s 6f
+ btst #1,0x10030d
+ bne.s 1f
+ cmpi.w #7,%d0
+ bhs.s 1f
+6:
+ addq.w #1,(%a0)
+ clr.w 2(%a0)
+ bra.s 3f
+1:
+ move.w 2(%a0),%d0
+ addq.w #1,2(%a0)
+ cmpi.w #6,%d0
+ beq.s 5f
+ cmpi.w #5,%d0
+ bne.s 3f
+ btst #1,0x10030d
+ beq.s 3f
+ clr.w 2(%a0)
+3:
+ cmpi.w #6,%d0
+ bne.s 6f
+5:
+ clr.w 2(%a0)
+ lea 0x100c80,%a1
+ bra.s 4f
+6:
+ cmpi.w #5,%d0
+ bne.s 7f
+ btst #1,0x10030d
+ bne.s 7f
+ lea 0x101c00,%a1
+ bra.s 4f
+7:
+ mulu.w #560,%d0
+ adda.w %d0,%a1
+4:
+ move.l 4(%sp),(%a1)+
+ move.w 10(%sp),(%a1)+
+ lea 0x10a000,%a0
+5:
+ move.w (%a0)+,(%a1)+
+ dbra %d1,5b
+ lea 0x100600,%a0
+.Ltransfer:
+ moveq #7,%d0
+6:
+ .rept 16
+ move.l (%a0)+,(%a1)+
+ .endr
+ dbra %d0,6b
+ moveq #1,%d0
+.Lskipcache:
+ rts
+
+| Réservation temporaire des neuf indicateurs de présence. Conserver
+| la valeur exacte, même pour une case déjà occupée. Aucun appel de
+| simulation entre la pose et la restauration des indicateurs.
+ .global ir68_tag,ir68_untag
+ir68_tag:
+ movea.l 4(%sp),%a0
+ lea 0x100330,%a1
+ .irp k,0,8,16,512,520,528,1024,1032,1040
+ move.b \k(%a0),(%a1)+
+ move.b #1,\k(%a0)
+ .endr
+ rts
+ir68_untag:
+ movea.l 4(%sp),%a0
+ lea 0x100330,%a1
+ .irp k,0,8,16,512,520,528,1024,1032,1040
+ move.b (%a1)+,\k(%a0)
+ .endr
+ rts
+
+| Même échéance que late() pendant la construction de la page intercalaire.
+| Soustraction 16 bits, y compris au retour à zéro du compteur de balayages.
+.global ir68_actor_late
+ir68_actor_late:
+ move.w 0x100200,%d0
+ sub.w 0x100230,%d0
+ cmpi.w #2,%d0
+ bhi.w .Lexpired
+ beq.s .Lsecond
+ cmpi.w #3,0x100236
+ blo.w .Lintime
+ bra.s .Lraster
+.Lsecond:
+ cmpi.w #3,0x100236
+ bhs.s .Lexpired
+.Lraster:
+ move.w 0x3c0006,%d1
+ cmpi.w #0xf800,%d1
+ bhs.w .Lintime
+ cmpi.w #512,6(%sp)
+ blo.s .LnearTime
+ cmpi.w #60416,%d1
+ blo.w .Lintime
+ bra.s .Lexpired
+.LnearTime:
+ cmpi.w #58496,%d1
+ blo.w .Lintime
+.Lexpired:
+ | Finir les dernières bandes seulement sur un pas long avec réserve.
+ | La page demeure invisible avant validation et bascule par l'IRQ.
+ cmpi.w #2,%d0
+ bne.s .Lafter
+ cmpi.w #2,0x100236
+ bne.s .Lcancel
+ cmpi.w #0x1420,0x10032e
+ bhi.s .Lcancel
+ cmpi.w #195,0x100328
+ blo.s .Lallow
+ cmpi.w #241,0x100328
+ blo.s .Lcancel
+.Lallow:
+ move.w #1,0x10032a
+ bra.s .Lintime
+.Lafter:
+ tst.w 0x10032a
+ beq.s .Lcancel
+ move.w 0x3c0006,%d1
+ cmpi.w #0xf800,%d1
+ bhs.w .Lintime
+ cmpi.w #38144,%d1
+ blo.w .Lintime
+.Lcancel:
+ move.w #255,0x100300
+ moveq #1,%d0
+ rts
+.Lintime:
+ moveq #0,%d0
  rts

@@ -35,7 +35,7 @@ copy_grid:
  dbra %d0,1b
  movea.l #0x10a102,%a1
  moveq #0,%d0
- moveq #63,%d1
+ moveq #7,%d1
 2:
  .rept 16
  move.l %d0,(%a1)+

@@ -4,11 +4,11 @@ use std::io::{Read,Write};
 fn atlas(){
     let mut buf=Vec::new();
     std::io::stdin().read_to_end(&mut buf).unwrap();
-    // 25 matériaux x 5 filtres. Un profil contient cinq décalages U,
+    // 25 matériaux x 6 filtres. Un profil contient cinq décalages U,
     // puis les 256 ou 512 lignes de texture de chaque pixel de sortie.
     let (count,n)=(buf[0] as usize,buf[1] as usize);
     assert!(count==25 && n==30);
-    let (layers,rest)=buf[2..].split_at(count*5*4096);
+    let (layers,rest)=buf[2..].split_at(count*6*4096);
     let mut edges=rest;
     let mut rom=Vec::with_capacity(64<<20);
     for index in (0..n).step_by(2) {
@@ -21,7 +21,7 @@ fn atlas(){
                 for tile in 0..height/16{
                     let mut sides=[[0u8;80];2];
                     for (dst,s) in sides.iter_mut().zip(two.chunks_exact(stride)){
-                        let k=(m*5+s[0] as usize)*4096;
+                        let k=(m*6+s[0] as usize)*4096;
                         for x in 0..5{
                             let j=(u+s[1+x] as usize)&63;
                             for y in 0..16{

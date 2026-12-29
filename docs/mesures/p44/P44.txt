@@ -1,0 +1,6 @@
+P43 Counter({2: 23616, 1: 17546, 3: 25}) P44 Counter({2: 25038, 1: 14777})
+Listes et bandes identiques 25951
+jeu {'pages': {'sous30': 0, 'min': 33, 'p05': 35, 'mediane': 36}, 'pixels': {'sous30': 646, 'min': 1, 'p05': 33, 'mediane': 35}, 'total': 64045}
+direction {'pages': {'sous30': 0, 'min': 35, 'p05': 35, 'mediane': 35}, 'pixels': {'sous30': 0, 'min': 33, 'p05': 35, 'mediane': 35}, 'total': 32532}
+p43 essais 60 fenêtres 10860 min 30 moyenne 33.786148620092135 pixels 52.44571103292337 intervalles Counter({2: 5246, 1: 2426, 3: 454}) maxima Counter({3: 60})
+m1 essais 60 fenêtres 10860 min 32 moyenne 35.2018154875111 pixels 51.38086540087063 intervalles Counter({2: 5589, 1: 2769, 3: 111}) maxima Counter({3: 55, 2: 5})
