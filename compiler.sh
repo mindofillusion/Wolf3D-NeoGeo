@@ -9,21 +9,59 @@ mkdir -p "$m"
 cp -R "$ROOT/src/." "$W/"
 export IR68_AS="$W/adapter.py" IR68_VASM="${IR68_VASM:-vasmm68k_mot}"
 export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$W" TEMP="$W" TMP="$W"
-export PYTHONPATH="$P/ir68_codegen${PYTHONPATH:+:$PYTHONPATH}"
 chmod +x "$W/adapter.py"
 export IR68_KIT="${IR68_KIT:-$W/toolchain}"
 meta=$IR68_KIT/lab/IR68
 common=(--cfg ir68_frontier --target m68k-unknown-linux-gnu -Ctarget-cpu=M68000 -Crelocation-model=static -Copt-level=s -Ccode-model=large -Cpanic=abort -Coverflow-checks=off -Ccodegen-units=1 --crate-type=rlib --edition=2021 --extern core="$meta/libcore-m68k.rmeta" --extern compiler_builtins="$meta/libcompiler_builtins-m68k.rmeta" -L "dependency=$meta")
-args=("${common[@]:2}" -L "dependency=$m")
-for name in ir68_arcade ir68_3d ir68_portal pad68 audio68 ir68_fps ir68_2d; do
-    src="$P/$name/lib.rs"
-    if [[ ! -f "$src" ]]; then src="$P/$name/src/lib.rs"; fi
-    rustc "${args[@]}" --emit=link --crate-name "$name" "$src" -o "$m/lib$name.rlib"
-    args+=(--extern "$name=$m/lib$name.rlib")
-done
+proof=()
+libs=()
+if [[ -n ${IR68_ROOT:-} ]]; then
+    ir=$(cd "$IR68_ROOT" && pwd)
+    P="$ir/port"
+    export PYTHONPATH="$ir/console:$P/ir68_codegen${PYTHONPATH:+:$PYTHONPATH}"
+    IR68_KIT=$(cd "$IR68_KIT" && pwd)
+    unset IR68_SRET_LIBS IR68_COMPACT PYTHONOPTIMIZE
+    source "$P/build.sh"
+    bench=$(mktemp -d "$W/ir68.XXXXXXXX")
+    raw="$bench/raw"
+    mkdir "$raw"
+    # Les chemins et l’ordre de tools/compile_scene.sh font partie du profil.
+    (
+        cd "$ir"
+        args=("${common[@]:2}" -L "dependency=$raw")
+        for name in ir68_3d ir68_portal pad68 audio68 ir68_fps ir68_2d; do
+            src="port/$name/lib.rs"
+            if [[ ! -f "$src" ]]; then src="port/$name/src/lib.rs"; fi
+            rustc "${args[@]}" --crate-name "$name" "$src" -o "$raw/lib$name.rlib"
+            args+=(--extern "$name=$raw/lib$name.rlib")
+        done
+    )
+    m="$bench/lib"
+    python3 -B "$P/ir68_codegen/guard_rlib68.py" --out "$m" "$raw"/libir68_{2,3}d.rlib
+    cp "$raw"/lib{ir68_fps,ir68_portal,pad68,audio68}.rlib "$m/"
+    rustc "${common[@]:2}" --emit=link --crate-name ir68_arcade "$P/ir68_arcade/lib.rs" -o "$m/libir68_arcade.rlib"
+    proof=(--branches relax --require-sret)
+    for name in ir68_arcade ir68_2d ir68_fps ir68_3d pad68 ir68_portal audio68; do
+        proof+=(--sret-rlib "$m/lib$name.rlib")
+        libs+=(--extern "$name=$m/lib$name.rlib")
+    done
+    cp "$P/ir68_3d/fixed/saturation.rs" "$W/"
+else
+    export PYTHONPATH="$P/ir68_codegen${PYTHONPATH:+:$PYTHONPATH}"
+    args=("${common[@]:2}" -L "dependency=$m")
+    for name in ir68_arcade ir68_3d ir68_portal pad68 audio68 ir68_fps ir68_2d; do
+        src="$P/$name/lib.rs"
+        if [[ ! -f "$src" ]]; then src="$P/$name/src/lib.rs"; fi
+        rustc "${args[@]}" --emit=link --crate-name "$name" "$src" -o "$m/lib$name.rlib"
+        args+=(--extern "$name=$m/lib$name.rlib")
+    done
+    for name in ir68_2d ir68_3d ir68_fps ir68_arcade; do
+        libs+=(--extern "$name=$m/lib$name.rlib")
+    done
+fi
 rustc --edition 2021 --crate-name ir68_portal --crate-type rlib -O "$P/ir68_portal/lib.rs" -o "$W/libir68_portal.rlib"
 sed '/^pub extern "C" fn ir68_\(wide\|det2\|dot2\)(/i#[inline(never)]' "$P"/ir68_3d/fixed.rs >"$W/kernels.rs"
-python3 -B "$P/ir68_codegen/compiler.py" --word-guards --out "$W/game.o" -- rustc "${common[@]:2}" -L "dependency=$m" --extern ir68_2d="$m/libir68_2d.rlib" --extern ir68_3d="$m/libir68_3d.rlib" --extern ir68_fps="$m/libir68_fps.rlib" --extern ir68_arcade="$m/libir68_arcade.rlib" --crate-name game "$W/game.rs"
+python3 -B "$P/ir68_codegen/compiler.py" --word-guards "${proof[@]}" --out "$W/game.o" -- rustc "${common[@]:2}" -L "dependency=$m" "${libs[@]}" --crate-name game "$W/game.rs"
 rustc --edition 2021 --crate-name ir68_3d --crate-type rlib -O "$P"/ir68_3d/lib.rs -o "$W/libir68_3d.rlib"
 (
 cd "$W"

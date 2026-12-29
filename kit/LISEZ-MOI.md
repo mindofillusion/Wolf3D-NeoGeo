@@ -4,6 +4,16 @@ Cet outil assemble les dix cartes de l'épisode WL1. Le moteur Rust compilé par
  
 Le libellé MVS est WOLF3D-NEOGEO. Le numéro de cartouche reste 0x0729.
 
+## Variante R31 IR68 consolidée
+
+Avec le **kit IR68** et la cartouche R31 officielle d’origine, Python 3.11 ou ultérieur suffit. Depuis le dossier qui contient `moteur/`, exécuter la commande suivante en adaptant les chemins.
+
+```bash
+python reconstruire.py /chemin/Wolf3D-NeoGeo.neo Wolf3D-NeoGeo-R31-IR68.neo
+```
+
+Le programme contrôle la cartouche entière avant et après le remplacement du démarrage et du code 68000. Il refuse les réglages personnalisés, un moteur différent et toute destination existante. Les données WL1 déjà converties sont conservées. Pour choisir d’autres réglages à la construction, utiliser l’importateur ci-dessous avec les neuf fichiers WL1. L’empreinte obtenue sera alors différente.
+
 ## Construire
 
 Ouvrir le dossier du kit extrait. Installer Python 64 bits 3.11 à 3.13. Sous Windows, ouvrir PowerShell dans ce dossier.
