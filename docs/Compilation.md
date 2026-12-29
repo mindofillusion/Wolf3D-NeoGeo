@@ -4,6 +4,8 @@
 
 Télécharger le [kit R31](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/r31/Wolf3D-NeoGeo-R31-Kit.zip) et suivre [la notice](../kit/LISEZ-MOI.md). Le kit contient les cinq composants compilés dans `moteur/`. Ils sont aussi disponibles dans `kit/moteur/` du package complet. Pour choisir ses propres réglages à la construction, utiliser la démo DOS compatible. Le script contrôle les empreintes des neuf fichiers avant l’importation.
 
+Le [guide des réglages MVS](Reglages.md) explique comment changer la difficulté, les vies et le son de la démo dans Geolith ou définir leurs valeurs initiales avec `importer.py`.
+
 ## Recompiler depuis les sources
 
 La reconstruction R31 a utilisé Linux x86_64, Bash, GNU sed, Python 3.13, llvmlite 0.44.0, rustc 1.85.1 avec LLVM 19, les binutils GNU préfixés `m68k-linux-gnu-`, VASM en syntaxe Motorola et Pasmo. Les outils de compilation et le BIOS sont externes. Le dossier `ir68/` contient une sélection des sources de la chaîne et des bibliothèques de cette révision. Aucun accès à un dépôt privé n’est nécessaire.

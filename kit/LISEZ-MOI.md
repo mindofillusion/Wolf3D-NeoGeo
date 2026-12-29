@@ -19,11 +19,52 @@ Le glisser-déposer du ZIP sur Construire.cmd utilise cet environnement. Sur Lin
 
 L'importateur accepte une archive ou un dossier contenant les neuf fichiers de l'édition reconnue. Il contrôle les empreintes des fichiers AUDIOHED, AUDIOT, GAMEMAPS, MAPHEAD, VGADICT, VGAGRAPH, VGAHEAD, VSWAP en .WL1 et WOLF3D.EXE. Il extrait la palette du dernier sans exécuter le programme DOS. La conversion utilise uniquement les données fournies localement. Le rapport donne les empreintes, les effectifs et les réglages. Ouvrir Wolf3D-NeoGeo.neo avec un émulateur compatible et son propre BIOS MVS.
 
+## Régler la difficulté, les vies et le son
+
+Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouvrir le menu de la borne avant de lancer une partie.
+
+1. **Geolith autonome avec interface Jolly Good** · Appuyer sur **Tab**, ouvrir **Emulator Settings**, choisir **Cartridge System → MVS (Arcade)** et **Setting Mode (DIP) → On**. Enregistrer avec **Save/Restore Settings → Save Settings**, puis relancer la ROM. Dans **RetroArch**, passer par **Menu rapide → Options du cœur**, choisir **System Type → Neo Geo MVS (Arcade)** et activer **Setting Mode**, puis fermer et rouvrir le contenu.
+2. **Menu du BIOS** · Choisir **SETTING UP THE SOFT DIP → SLOT1 WOLF3D-NEOGEO**. Utiliser haut et bas pour sélectionner une ligne, **A** pour valider un menu et **A** ou **B** pour changer une valeur.
+3. **Retour au jeu** · Appuyer deux fois sur **C** pour revenir au menu principal, remettre **Setting Mode** sur **Off** dans l’émulateur et enregistrer. Revenir au BIOS, choisir **EXIT** avec **A** et relancer à froid si nécessaire. Éviter la restauration automatique d’un ancien état.
+
+| Réglage de la cartouche | Choix | Par défaut |
+| --- | --- | --- |
+| `VIES/CREDIT` | 2, 3, 4 ou 5 vies par crédit | 3 vies |
+| `DIFFICULTE` | NORMALE ou DIFFICILE | NORMALE |
+| `SON DEMO` | AVEC ou SANS | AVEC |
+
+Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La R31 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
+
+[Guide détaillé des réglages, du Continue et de l’importateur](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Reglages.md)
+
+### Fixer les valeurs par défaut dans la ROM
+
+Depuis le dossier qui contient `importer.py`, après installation des dépendances, choisir un dossier de sortie neuf. Cet exemple donne **5 vies par crédit**, la difficulté **difficile** et une **présentation silencieuse**.
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie R31-Difficile --vies 5 --difficulte difficile --son-demo sans
+```
+
+**Linux ou macOS avec l’environnement Python activé**
+
+```bash
+python3 importer.py "/chemin/wolf3dsw.zip" --sortie R31-Difficile --vies 5 --difficulte difficile --son-demo sans
+```
+
+| Option | Valeurs acceptées | Valeur si omise |
+| --- | --- | --- |
+| `--vies` | `2`, `3`, `4`, `5` | `3` |
+| `--difficulte` | `normale`, `difficile` | `normale` |
+| `--son-demo` | `avec`, `sans` | `avec` |
+
+Ouvrir `R31-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la R31 distribuée.
+
 ## Jouer
 
 - START ou pièce lance la partie. A permet aussi de commencer à l'accueil. B ouvre l'aide et C le classement.
 - Haut et bas pour se déplacer, gauche et droite pour tourner. Maintenir C pour le pas latéral. A attaque, B actionne une porte, un secret ou l'ascenseur, D change d'arme hors tir.
-- Les options --vies 2 à 5 et --difficulte normale ou difficile définissent les valeurs initiales. Par défaut, 3 vies et difficulté normale. Les réglages MVS déjà enregistrés par le BIOS peuvent primer.
 - En partie, START ou pièce ajoute un lot, avec un plafond de 99. Une vie ordinaire repart à l'entrée de l'étage. Au dernier décès, un crédit pendant les dix secondes du Continue reprend sur place avec un lot. Seule la rotation est disponible pendant la remontée. Le portrait signale les cinq secondes de protection.
 - A passe au prochain étage après le bilan. Saisir les initiales avec haut, bas et A. Gauche revient à la lettre précédente. La conservation des scores nécessite la sauvegarde de la mémoire MVS dans l'émulateur.
 
