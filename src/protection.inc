@@ -44,3 +44,25 @@
     addq.w #1,$100282.l
 .coin_done:
     movem.l (sp)+,d0-d1
+    ; R32, sélection MVS réservée à l'accueil, à la démo et aux pages publiques.
+    ; $10025e = mode, $1002d4 = démonstration automatique (mot 98).
+    tst.b $10fd82.l
+    bpl.s .io_done
+    tst.w $1002d4.l
+    bne.s .public
+    cmpi.w #6,$10025e.l
+    beq.s .public
+    cmpi.w #7,$10025e.l
+    beq.s .public
+    cmpi.w #11,$10025e.l
+    beq.s .public
+    move.b #2,$10fdaf.l
+    bra.s .io_done
+.public:
+    move.b #1,$10fdaf.l
+    movem.l d0-d7/a0-a6,-(sp)
+    jsr $c0044a.l
+    movem.l (sp)+,d0-d7/a0-a6
+.io_done:
+
+    bra.w publish40

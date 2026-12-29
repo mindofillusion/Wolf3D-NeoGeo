@@ -512,6 +512,7 @@ assert not any(p[0x40000:0x47800])
 p[0x40000:0x46400]=center[:-512]
 p[0x47000:0x47800]=near
 p[0x1c000:0x20000]=atlas.angles()
+import ray39;ray39.fill(p)
 for i,g in enumerate(atlas.GROUP):
  struct.pack_into('>H',p,0x15000+2*i,g*64)
  for side in range(2):

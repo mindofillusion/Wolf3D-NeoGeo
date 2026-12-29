@@ -67,9 +67,45 @@ program_entry:
     move.w #7,$3c000c
     move.w #$2000,sr
 .loop:
+    tst.w $10032a.l
+    beq.s .wait44
+    move.w d0,d1
+    sub.w $100230.l,d1
+    clr.w $10032a.l
+    cmpi.w #3,d1
+    bne.s .wait44
+    move.w #2,$10032a.l
+    bra.s .resume44
+.wait44:
     stop #$2000
+.resume44:
     jsr FRAME_RUST.l
     bra.s .loop
+publish40:
+    tst.w $10032a.l
+    beq.s .normal44
+    move.b $300000.l,$10032d.l
+.normal44:
+    ; P43. VBlank 1 sur pas court, VBlank 2 sur pas long.
+    ; L'IRQ ne consomme que le SCB3 complet de la vue principale.
+    cmpi.w #1,$10030e.l
+    bne.s .return40
+    movem.l d0-d1/a0-a1,-(sp)
+    move.w $100200.l,d0
+    sub.w $100230.l,d0
+    moveq #2,d1
+    cmpi.w #3,$100236.l
+    blo.s .check43
+    moveq #1,d1
+.check43:
+    cmp.w d1,d0
+    bne.s .skip40
+    jsr FLIP_PAGE.l
+    move.w #2,$10030e.l
+.skip40:
+    movem.l (sp)+,d0-d1/a0-a1
+.return40:
+    rte
     ifd IR68_ARITH
     dcb.b $780-*,0
 rt_set:

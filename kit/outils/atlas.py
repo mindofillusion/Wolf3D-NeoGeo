@@ -25,7 +25,7 @@ def profiles():
             du=tuple(((2*phase+1)*FOCAL+16*j*step)//(16*FOCAL)
                      for j in range(-2,3))
             return du,0
-        dx,f=min(((1.35,1),(1.85,2),(2.55,2),(3.35,3),(4.5,3),(6.5,4)),
+        dx,f=min(((1.35,1),(1.85,2),(2.55,2),(3.35,3),(4.5,4),(6.5,5)),
                  key=lambda a:abs(step-FOCAL*a[0]))
         return tuple(round(i*dx) for i in range(-2,3)),f
     keys=[sample(b,p) for b in range(128) for p in range(8)]
@@ -88,7 +88,13 @@ def filtered(src,p,m):
         b=[sum(w*a[min(63,max(0,y+i-n))*64+x] for i,w in enumerate(k)) for y in range(64) for x in range(64)]
         hist.update(b)
         return b
-    layers=[smooth(k) for k in ((1,4,1),(1,2,1),(1,2,3,2,1),(1,2,3,4,3,2,1))]
+    # R32. Trois derniers paliers indépendants. Intégrer la surface
+    # de chaque texel sous une empreinte de 3 1/3, 4 1/2 et 6 1/2 texels.
+    # Les bords de la fenêtre reçoivent le poids de leur fraction visible.
+    # 26² < 4096, les compteurs ne débordent pas. Le 68000 conserve
+    # exactement les mêmes profils et les mêmes adresses de tuiles.
+    layers=[smooth(k) for k in ((1,4,1),(1,2,1),(1,6,6,6,1),
+                                (3,4,4,4,3),(3,4,4,4,4,4,3))]
     def colors(mat,shade):
         return [rgb(x) for x in struct.unpack_from('<16H',p,(mat+shade)*32)]
     def mix(h,c):
