@@ -3,14 +3,16 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd)
 P=$ROOT/ir68
-W=$ROOT/build
+mkdir -p "$ROOT/build"
+W=$(mktemp -d "$ROOT/build/r31.XXXXXXXX")
+echo "Dossier de compilation : $W"
 m=$W/m68k
 mkdir -p "$m"
 cp -R "$ROOT/src/." "$W/"
 export IR68_AS="$W/adapter.py" IR68_VASM="${IR68_VASM:-vasmm68k_mot}"
 export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$W" TEMP="$W" TMP="$W"
 chmod +x "$W/adapter.py"
-export IR68_KIT="${IR68_KIT:-$W/toolchain}"
+export IR68_KIT="${IR68_KIT:-$ROOT/build/toolchain}"
 meta=$IR68_KIT/lab/IR68
 common=(--cfg ir68_frontier --target m68k-unknown-linux-gnu -Ctarget-cpu=M68000 -Crelocation-model=static -Copt-level=s -Ccode-model=large -Cpanic=abort -Coverflow-checks=off -Ccodegen-units=1 --crate-type=rlib --edition=2021 --extern core="$meta/libcore-m68k.rmeta" --extern compiler_builtins="$meta/libcompiler_builtins-m68k.rmeta" -L "dependency=$meta")
 proof=()
@@ -22,8 +24,7 @@ if [[ -n ${IR68_ROOT:-} ]]; then
     IR68_KIT=$(cd "$IR68_KIT" && pwd)
     unset IR68_SRET_LIBS IR68_COMPACT PYTHONOPTIMIZE
     source "$P/build.sh"
-    bench=$(mktemp -d "$W/ir68.XXXXXXXX")
-    raw="$bench/raw"
+    raw="$W/raw"
     mkdir "$raw"
     # Les chemins et l’ordre de tools/compile_scene.sh font partie du profil.
     (
@@ -36,7 +37,7 @@ if [[ -n ${IR68_ROOT:-} ]]; then
             args+=(--extern "$name=$raw/lib$name.rlib")
         done
     )
-    m="$bench/lib"
+    m="$W/guarded"
     python3 -B "$P/ir68_codegen/guard_rlib68.py" --out "$m" "$raw"/libir68_{2,3}d.rlib
     cp "$raw"/lib{ir68_fps,ir68_portal,pad68,audio68}.rlib "$m/"
     rustc "${common[@]:2}" --emit=link --crate-name ir68_arcade "$P/ir68_arcade/lib.rs" -o "$m/libir68_arcade.rlib"
