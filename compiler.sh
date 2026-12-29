@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Recompiler les cinq composants du kit avec IR68.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")" && pwd)
+P=$ROOT/ir68
+W=$ROOT/build
+m=$W/m68k
+mkdir -p "$m"
+cp -R "$ROOT/src/." "$W/"
+export IR68_AS="$W/adapter.py" IR68_VASM="${IR68_VASM:-vasmm68k_mot}"
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$W" TEMP="$W" TMP="$W"
+export PYTHONPATH="$P/ir68_codegen${PYTHONPATH:+:$PYTHONPATH}"
+chmod +x "$W/adapter.py"
+export IR68_KIT="${IR68_KIT:-$W/toolchain}"
+meta=$IR68_KIT/lab/IR68
+common=(--cfg ir68_frontier --target m68k-unknown-linux-gnu -Ctarget-cpu=M68000 -Crelocation-model=static -Copt-level=s -Ccode-model=large -Cpanic=abort -Coverflow-checks=off -Ccodegen-units=1 --crate-type=rlib --edition=2021 --extern core="$meta/libcore-m68k.rmeta" --extern compiler_builtins="$meta/libcompiler_builtins-m68k.rmeta" -L "dependency=$meta")
+args=("${common[@]:2}" -L "dependency=$m")
+for name in ir68_arcade ir68_3d ir68_portal pad68 audio68 ir68_fps ir68_2d; do
+    src="$P/$name/lib.rs"
+    if [[ ! -f "$src" ]]; then src="$P/$name/src/lib.rs"; fi
+    rustc "${args[@]}" --emit=link --crate-name "$name" "$src" -o "$m/lib$name.rlib"
+    args+=(--extern "$name=$m/lib$name.rlib")
+done
+rustc --edition 2021 --crate-name ir68_portal --crate-type rlib -O "$P/ir68_portal/lib.rs" -o "$W/libir68_portal.rlib"
+sed '/^pub extern "C" fn ir68_\(wide\|det2\|dot2\)(/i#[inline(never)]' "$P"/ir68_3d/fixed.rs >"$W/kernels.rs"
+python3 -B "$P/ir68_codegen/compiler.py" --word-guards --out "$W/game.o" -- rustc "${common[@]:2}" -L "dependency=$m" --extern ir68_2d="$m/libir68_2d.rlib" --extern ir68_3d="$m/libir68_3d.rlib" --extern ir68_fps="$m/libir68_fps.rlib" --extern ir68_arcade="$m/libir68_arcade.rlib" --crate-name game "$W/game.rs"
+rustc --edition 2021 --crate-name ir68_3d --crate-type rlib -O "$P"/ir68_3d/lib.rs -o "$W/libir68_3d.rlib"
+(
+cd "$W"
+rustc --edition=2021 -O --extern ir68_3d="$W/libir68_3d.rlib" --extern ir68_portal="$W/libir68_portal.rlib" art.rs -o art
+./art asm >zoom5.inc
+./art angles
+)
+for name in fps68 wall68;do "$IR68_VASM" -quiet -m68000 -I"$W" -Fbin -o "$W/$name.bin" "$W/$name.s";done
+cd "$W"
+m68k-linux-gnu-as -m68000 -o bridge.o bridge.s
+m68k-linux-gnu-ld -T map.ld -Map=game.map --gc-sections game.o bridge.o "$m/libir68_arcade.rlib" "$m/libir68_2d.rlib" "$m/libir68_fps.rlib" "$m/libir68_3d.rlib" "$m/libpad68.rlib" -o game.elf
+m68k-linux-gnu-objcopy -O binary game.elf rust.bin
+m68k-linux-gnu-nm game.elf | awk '$3=="ir68_init"{print "INIT_RUST equ $"$1} $3=="ir68_frame"{print "FRAME_RUST equ $"$1} END{print "RAM_BYTES equ 0"}' > symbols.inc
+sed -e '/IR68 AUDIO LAB/r softdip.inc' -e '/IR68 AUDIO LAB/d' -e '/dcb.b 48,0/d' -e '/ifd IR68_ARITH/,$d' -e '/addq.w #1,[$]100200/r protection.inc' "$W/startup.s.in" > startup.s
+sed -i -e '/^irq2:/a\    move.w $100206.l,$401ffe.l' -e '/^    jsr INIT_RUST.l/a\    move.w #0,$3c0008\n    move.w  #47568,$3c000a\n    move.w #$50,$3c0006' -e '/^\.loop:/a\    move.w $100200.l,d0\n.await_vbl:' -e '/^    stop /a\    cmp.w $100200.l,d0\n    beq.s .await_vbl' startup.s
+sed 's/^    dc.w 2$/    dc.w 44/;s/\$100000,\$100100/\$200000,\$100100/' "$W/header.inc.in" >header.inc
+"$IR68_VASM" -m68000 -quiet -Fbin -o start.bin startup.s
+pasmo --bin ym2610.asm mute.bin
+
+mkdir -p "$ROOT/kit/moteur"
+cp rust.bin start.bin center.bin angles.bin mute.bin "$ROOT/kit/moteur/"
+echo "Moteur disponible dans kit/moteur"

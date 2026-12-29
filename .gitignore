@@ -1,0 +1,11 @@
+/build/
+/kit/moteur/
+*.neo
+*.WL1
+*.WL6
+*.zip
+.venv/
+__pycache__/
+*.pyc
+*.exe
+/Wolf3D-NeoGeo-WL1/
