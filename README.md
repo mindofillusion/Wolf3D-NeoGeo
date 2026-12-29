@@ -52,6 +52,7 @@ La R31 corrige les ouvertures au fond des longs couloirs et les disparitions de 
 
 ## Construire et étudier le projet
 
+- La [variante R31 IR68](docs/Compilation.md#variante-r31-ir68) reconstruit le moteur avec les bibliothèques consolidées. Le [kit IR68](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/r31-ir68/Wolf3D-NeoGeo-R31-IR68-Kit.zip) accepte la cartouche d’origine. Les [résultats sous Geolith](docs/Validation.md#variante-r31-ir68) permettent de comparer les deux versions.
 - Le [kit prêt à importer](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/r31/Wolf3D-NeoGeo-R31-Kit.zip) utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
 - Le [guide de compilation](docs/Compilation.md) explique comment reconstruire le moteur depuis les sources, puis fabriquer une cartouche.
 - [Simulation et rendu](src/game.rs) · [Traversée de la grille](src/fps68.s) · [Projection des murs](src/wall68.s) · [Sprites](src/scan68.s) · [Audio Z80](src/ym2610.asm) · [Importateur](kit/importer.py).

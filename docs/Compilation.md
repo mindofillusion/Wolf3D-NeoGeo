@@ -1,5 +1,28 @@
 # Reconstruire Wolf3D-NeoGeo R31
 
+## Variante R31 IR68
+
+Pour obtenir la cartouche testée sans recompiler, extraire le [kit IR68](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/r31-ir68/Wolf3D-NeoGeo-R31-IR68-Kit.zip) dans un dossier neuf. Depuis ce dossier, suivre la [notice](../kit/LISEZ-MOI.md#variante-r31-ir68-consolidée) avec la [R31 originale](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/r31/Wolf3D-NeoGeo.neo). Le kit ne contient ni cartouche, ni BIOS, ni fichiers WL1.
+
+### Recompiler avec les bibliothèques consolidées
+
+Dans une copie du jeu, préparer les outils de la section « Recompiler depuis les sources » et les variables `CORE_RS` et `BUILTINS_RS`. La reconstruction utilise les sources Debian de Rust 1.85.1 et de compiler_builtins 0.1.139. Le répertoire désigné par `IR68_ROOT` contient `port/` et `console/`. Choisir une copie de confiance car le script charge ses options et exécute son compilateur.
+
+```bash
+git clone https://github.com/mindofillusion/ir68.git ../ir68-r31
+git -C ../ir68-r31 checkout --detach b175c3a4b538554fc703640a3fe6c1cba1906dc3
+export IR68_ROOT="$(cd ../ir68-r31/neogeo && pwd)"
+export IR68_KIT="$PWD/build/kit-ir68"
+bash metadata.sh
+bash compiler.sh
+python3 kit/reconstruire.py /chemin/Wolf3D-NeoGeo.neo Wolf3D-NeoGeo-R31-IR68.neo
+python3 verifier.py --ir68 Wolf3D-NeoGeo-R31-IR68.neo
+```
+
+Définir `IR68_ROOT` **avant** les deux scripts. Le profil utilise les métadonnées optimisées pour la taille et normalise les chemins de diagnostic de Rust. Le [garde 2D et 3D](https://github.com/mindofillusion/ir68/blob/b175c3a4b538554fc703640a3fe6c1cba1906dc3/neogeo/port/ir68_codegen/rendu68.md) vérifie les objets avant de corriger les copies. Une erreur « Objet hors profil » impose de vérifier les versions, les sources et les options de construction. Le compilateur traite ensuite les branchements et vérifie les retours indirects avec les sept bibliothèques. Le jeu garde ses propres sources Rust, son adaptateur, son démarrage et son pilote audio.
+
+Chaque compilation crée un dossier distinct sous `build/` et remplace les cinq composants de `kit/moteur/` en fin de construction. Pour revenir à la R31 d’origine, exécuter `unset IR68_ROOT IR68_KIT`, relancer les deux scripts et employer le vérificateur sans `--ir68`. Les [résultats de la campagne](Validation.md#variante-r31-ir68) distinguent les deux empreintes.
+
 ## Construire la ROM avec le moteur fourni
 
 Télécharger le [kit R31](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/r31/Wolf3D-NeoGeo-R31-Kit.zip) et suivre [la notice](../kit/LISEZ-MOI.md). Le kit contient les cinq composants compilés dans `moteur/`. Ils sont aussi disponibles dans `kit/moteur/` du package complet. Pour choisir ses propres réglages à la construction, utiliser la démo DOS compatible. Le script contrôle les empreintes des neuf fichiers avant l’importation.
