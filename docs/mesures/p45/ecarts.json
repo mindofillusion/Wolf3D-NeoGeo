@@ -1,0 +1,22 @@
+{
+  "balayages": 67145,
+  "paires": 63026774,
+  "tailles_distinctes": 166,
+  "ecarts_bruts": 536,
+  "frontieres": 166,
+  "residu": 370,
+  "sequences": 19,
+  "paires_distinctes": 299121,
+  "pic": 3951,
+  "pic_dbfs": -18.375,
+  "rms_dbfs": -65.088,
+  "images": [
+    12443,
+    35271,
+    35288,
+    42521,
+    48903,
+    56834,
+    58718
+  ]
+}

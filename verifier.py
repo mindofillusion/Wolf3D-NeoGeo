@@ -1,14 +1,14 @@
-"""Contrôler la cartouche P44 du projet avec ses réglages par défaut."""
+"""Contrôler la cartouche P45 du projet avec ses réglages par défaut."""
 import argparse
 import hashlib
 from pathlib import Path
 import struct
 
-from kit.reconstruire import IR68, R31, P44
+from kit.reconstruire import IR68, R31, P44, P45
 C_P44 = "7cabb95a390ae67b9f656c51f81041ecadd29a4fe449c822c01d6b4b3e083fda"
 C_SHA256 = "ac77699b17228d4f873c95285a92aa635431c1d4b28b74bcbc2fdd2a2f047f70"
 
-def verify(path, expected=P44):
+def verify(path, expected=P45):
     with path.open("rb") as stream:
         header = stream.read(4096)
         if len(header) != 4096 or header[:4] != b"NEO\x01" or header[44:57] != b"Wolf3D-NeoGeo":
@@ -17,12 +17,12 @@ def verify(path, expected=P44):
         if sum(sizes)+4096 != path.stat().st_size or sizes[-1] != 64 << 20:
             raise ValueError("Taille de cartouche ou de banque C incorrecte")
         stream.seek(-sizes[-1], 2)
-        if hashlib.file_digest(stream, "sha256").hexdigest() != (C_P44 if expected == P44 else C_SHA256):
+        if hashlib.file_digest(stream, "sha256").hexdigest() != (C_P44 if expected in (P44, P45) else C_SHA256):
             raise ValueError("Banque C différente de celle de la révision demandée")
         stream.seek(0)
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
             raise ValueError("La ROM diffère de la version publiée avec les réglages par défaut")
-    label = {P44: "P44", R31: "R31", IR68: "R31 IR68"}[expected]
+    label = {P45: "P45", P44: "P44", R31: "R31", IR68: "R31 IR68"}[expected]
     print(f"Wolf3D-NeoGeo {label} · Banque C de 64 Mio · SHA-256", expected)
 
 if __name__ == "__main__":
@@ -31,8 +31,9 @@ if __name__ == "__main__":
     variante = parser.add_mutually_exclusive_group()
     variante.add_argument("--r31", action="store_true", help="Exiger la R31 originale")
     variante.add_argument("--ir68", action="store_true", help="Exiger la reconstruction IR68 consolidée")
+    variante.add_argument("--p44", action="store_true", help="Exiger la P44 originale")
     args = parser.parse_args()
     try:
-        verify(args.rom, IR68 if args.ir68 else R31 if args.r31 else P44)
+        verify(args.rom, IR68 if args.ir68 else R31 if args.r31 else P44 if args.p44 else P45)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

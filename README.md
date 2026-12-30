@@ -2,13 +2,21 @@
 
 **Peut-on jouer au premier épisode de Wolfenstein 3D sur une Neo Geo MVS ?** Les dix cartes de l’épisode shareware sont jouables, étage secret compris. Le moteur calcule la vue pendant la partie. Il tourne sur le 68000 avec du code Rust `no_std` compilé par [IR68](https://github.com/mindofillusion/ir68), de l’assembleur et un pilote Z80 pour le YM2610.
 
-[**Télécharger la ROM .neo**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo.neo) · [**Package complet P44**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44.zip) · [Réglages MVS](docs/Reglages.md) · [Toutes les archives](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44)
+## P45 · Son en combat dense
+
+La P45 corrige les pertes de bruitages lors des attaques simultanées. Sur les 60 combats de surcharge, le Z80 déclenche les 20 240 effets reçus. Le son reste identique à la P44 sur le parcours de campagne. [Analyse audio et limites](docs/Audio-P45.md) · [Réglages MVS](docs/Reglages.md)
+
+Pour obtenir la P45, utiliser le kit compilé de cette révision et la [ROM de référence P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo.neo). Depuis une copie Git, [compiler le kit](docs/Compilation.md) au préalable.
+
+    python3 kit/reconstruire.py Wolf3D-NeoGeo.neo Wolf3D-NeoGeo-P45.neo
+    python3 verifier.py Wolf3D-NeoGeo-P45.neo
+
 
 ![Accueil du jeu](docs/images/titre.png) ![Gardes à l’étage 5](docs/images/etage5.png)
 
 ## Lancer une partie
 
-1. Ouvrir `Wolf3D-NeoGeo.neo` dans Geolith en mode MVS avec son propre BIOS Neo Geo. La cartouche contient les données converties de l’édition WL1. Aucun fichier DOS supplémentaire n’est nécessaire pour jouer.
+1. Ouvrir la cartouche P45 dans Geolith en mode MVS avec son propre BIOS Neo Geo. La cartouche contient les données converties de l’édition WL1. Aucun fichier DOS supplémentaire n’est nécessaire pour jouer.
 2. Démarrer à froid, sans restaurer un état instantané d’une ancienne version. Appuyer sur **Start** pour créditer et commencer, ou sur **B** pour afficher les commandes.
 3. En fin d’étage, appuyer sur **A** pour continuer. La saisie du nom utilise haut, bas et A. Gauche corrige la lettre précédente.
 
@@ -57,7 +65,7 @@ La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith M
 ## Construire et étudier le projet
 
 - [Fonctionnement du moteur et changements depuis la R31](docs/Moteur.md) · [Relevés de cadence](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Mesures.zip).
-- Le [kit prêt à importer](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Kit.zip) utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
+- L’ancien [kit P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Kit.zip) utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
 - Le [guide de compilation](docs/Compilation.md) explique comment reconstruire le moteur depuis les sources, puis fabriquer une cartouche.
 - [Simulation et rendu](src/game.rs) · [Traversée de la grille](src/fps68.s) · [Projection des murs](src/wall68.s) · [Sprites](src/scan68.s) · [Audio Z80](src/ym2610.asm) · [Importateur](kit/importer.py).
 - Le dossier [ir68](ir68/) contient les composants utilisés pour cette révision. Le [dépôt IR68](https://github.com/mindofillusion/ir68) suit l’évolution du compilateur et des bibliothèques.

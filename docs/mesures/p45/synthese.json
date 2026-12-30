@@ -1,0 +1,90 @@
+{
+  "r31": {
+    "rom": "53792c870b06dec4527756bd17c9526e2f22568e4e8f49ff7dc69334615bff49",
+    "pad": "b18b3474cd28419e590da275648a9233e938dd818a918b36c3b8b1c2ed21878f",
+    "stereo": "f90e4e11ce4538bb88bb08d0ba2f27ec720c0291af57f2d0a8d5edc4347c934c",
+    "blocs": 67145,
+    "paires": 63026774,
+    "commandes": 1160,
+    "effets": 1140,
+    "donnees_ym": 207803,
+    "victoire": [
+      66982,
+      9,
+      9,
+      2990
+    ]
+  },
+  "ir31": {
+    "rom": "c865d95419ea3a733f4454008f3af48c577ddb9ba8dcd91453e2fdb13da3c675",
+    "pad": "b18b3474cd28419e590da275648a9233e938dd818a918b36c3b8b1c2ed21878f",
+    "stereo": "6fdf552f881a006a5baf57e3119716a9b8e308daccad6754f37bd5026441cdb7",
+    "blocs": 67145,
+    "paires": 63026774,
+    "commandes": 1160,
+    "effets": 1140,
+    "donnees_ym": 207803,
+    "victoire": [
+      66982,
+      9,
+      9,
+      2990
+    ]
+  },
+  "p44": {
+    "rom": "772f776cbb0d59d0a03d11586e7d92447ad3c5ec3e69e1e4fd8255229f22b9f2",
+    "pad": "040b4642d16fcd7ecb7ff61bdc3838998d94a47080990fe14ba2a0335bdbf241",
+    "stereo": "072eb6704a1131c264b0f000f71216e139755cf92ff6511858e01837b405d106",
+    "blocs": 66426,
+    "paires": 62351872,
+    "commandes": 1115,
+    "effets": 1095,
+    "donnees_ym": 202732,
+    "victoire": [
+      66263,
+      9,
+      9,
+      3030
+    ]
+  },
+  "p45": {
+    "rom": "6bb3f7e01e77f65a7189a2a4441dd9421fd69a2e041aa7bc95e1779c8dae4ca7",
+    "pad": "040b4642d16fcd7ecb7ff61bdc3838998d94a47080990fe14ba2a0335bdbf241",
+    "stereo": "072eb6704a1131c264b0f000f71216e139755cf92ff6511858e01837b405d106",
+    "blocs": 66426,
+    "paires": 62351872,
+    "commandes": 1115,
+    "effets": 1095,
+    "donnees_ym": 202732,
+    "victoire": [
+      66263,
+      9,
+      9,
+      3030
+    ]
+  },
+  "68000": {
+    "total": 1160,
+    "decalages": 80,
+    "max_echantillons": 1
+  },
+  "Z80": {
+    "total": 1160,
+    "decalages": 92,
+    "max_echantillons": 1
+  },
+  "YM2610": {
+    "total": 207803,
+    "decalages": 183,
+    "max_echantillons": 3
+  },
+  "effacement": {
+    "total": 1160,
+    "decalages": 91,
+    "max_echantillons": 1
+  },
+  "charge": {
+    "essais_diff_port_A": [],
+    "max_ecart_port_A_us": 2795.75
+  }
+}

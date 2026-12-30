@@ -1,10 +1,10 @@
-# Construire et vérifier la P44
+# Construire et vérifier la P45
 
-## Choisir une méthode
+La P45 remplace le pilote Z80 de la P44. Les composants du programme 68000 et les ressources du jeu sont inchangés. Voir [le bilan audio](Audio-P45.md).
 
-- Pour jouer directement, télécharger [la cartouche](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo.neo). Le BIOS MVS doit être fourni séparément.
-- Pour fabriquer une ROM personnalisée avec les neuf fichiers WL1 de la démo, extraire le [kit P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Kit.zip) et suivre [la notice](../kit/LISEZ-MOI.md). Les [réglages](Reglages.md) expliquent les vies par crédit, la difficulté et le son de la démonstration.
-- Pour étudier le moteur, le [package complet](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44.zip) réunit les sources, le kit compilé et la ROM. Dans une copie Git, construire les cinq composants avant d’utiliser les outils de kit/.
+- Pour jouer, ouvrir la P45 dans Geolith en mode MVS avec son propre BIOS.
+- Pour fabriquer une ROM personnalisée, suivre la [notice du kit](../kit/LISEZ-MOI.md) avec les neuf fichiers WL1 de la démo.
+- Pour reconstruire depuis la [cartouche P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo.neo), utiliser le kit compilé P45 ou compiler les cinq composants comme suit.
 
 ## Recompiler le moteur publié
 
@@ -31,17 +31,17 @@ Le profil charge les options et le compilateur de la copie IR68 désignée. Util
 Avec la démo DOS compatible, choisir une destination neuve.
 
     python kit/importer.py /chemin/wolf3dsw.zip --verifier
-    python kit/importer.py /chemin/wolf3dsw.zip --sortie sortie-p44
-    python verifier.py sortie-p44/Wolf3D-NeoGeo.neo
+    python kit/importer.py /chemin/wolf3dsw.zip --sortie sortie-p45
+    python verifier.py sortie-p45/Wolf3D-NeoGeo.neo
 
-Pour remplacer uniquement le programme avec le moteur compilé, utiliser la P44 publiée avec les options par défaut ou la R32 de référence.
+Pour mettre à jour le programme et le pilote Z80, utiliser la P44, la P45 ou la R32 de référence avec les options par défaut.
 
-    python kit/reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P44.neo
-    python verifier.py copie-P44.neo
+    python kit/reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P45.neo
+    python verifier.py copie-P45.neo
 
-Le vérificateur de publication contrôle l’en-tête, les tailles, les 64 Mio de graphismes et le SHA-256 complet. Une configuration personnalisée change volontairement cette dernière empreinte. Les options --r31 et --ir68 vérifient respectivement la R31 originale et sa variante consolidée. Leur [guide historique](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/dcf212c29ee6a12286385afce0a96c7952908837/docs/Compilation.md) reste disponible.
+Le vérificateur de publication contrôle l’en-tête, les tailles, les 64 Mio de graphismes et le SHA-256 complet. Une configuration personnalisée change volontairement cette dernière empreinte. L’option --p44 conserve la vérification de la version précédente. Les options --r31 et --ir68 vérifient respectivement la R31 originale et sa variante consolidée. Leur [guide historique](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/dcf212c29ee6a12286385afce0a96c7952908837/docs/Compilation.md) reste disponible.
 
-## Refaire les calculs de cadence
+## Refaire les calculs de cadence de la P44
 
 L’[archive des mesures](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Mesures.zip) contient les entrées, les relevés des deux versions et les scripts d’audit. Depuis sa racine, avec Python 3.11 ou ultérieur, exécuter les commandes suivantes.
 

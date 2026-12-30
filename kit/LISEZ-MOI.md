@@ -1,4 +1,4 @@
-# Wolf3D-NeoGeo P44 · Importateur local Neo Geo MVS
+# Wolf3D-NeoGeo P45 · Importateur local Neo Geo MVS
 
 Cet outil assemble les dix cartes de l'épisode WL1. Le moteur Rust compilé par IR68 et le pilote Z80 sont fournis. Le kit ne contient ni BIOS, ni ROM jouable, ni données du jeu DOS.
  
@@ -6,11 +6,11 @@ Le libellé MVS est WOLF3D-NEOGEO. Le numéro de cartouche reste 0x0729.
 
 ## Reconstruire avec une cartouche existante
 
-Depuis le dossier du kit extrait, utiliser Python 3.11 ou ultérieur et la cartouche P44 avec les réglages par défaut.
+Depuis le dossier du kit extrait, utiliser Python 3.11 ou ultérieur et une cartouche P45, P44 ou R32 avec les réglages par défaut.
 
-    python reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P44.neo
+    python reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P45.neo
 
-Le script assemble les composants du démarrage et du programme avec les ressources déjà converties, puis vérifie la cartouche entière. Il accepte également la R32 de référence et y ajoute les tables d’intersections. La banque graphique R31 est différente. Pour passer de R31 à P44, télécharger la [nouvelle version](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44) ou réimporter les données WL1. Choisir un fichier de destination qui n’existe pas encore.
+Le script assemble le démarrage, le programme 68000 et le pilote Z80 avec les ressources déjà converties, puis vérifie la cartouche entière. Il accepte également la R32 de référence et y ajoute les tables d’intersections. La banque graphique R31 est différente. Pour passer de R31 à P45, réimporter les données WL1 ou partir de la [cartouche P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44). Choisir un fichier de destination qui n’existe pas encore.
 
 ## Construire
 
@@ -41,7 +41,7 @@ Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouv
 | `DIFFICULTE` | NORMALE ou DIFFICILE | NORMALE |
 | `SON DEMO` | AVEC ou SANS | AVEC |
 
-Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P44 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
+Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P45 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
 
 [Guide détaillé des réglages, du Continue et de l’importateur](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Reglages.md)
 
@@ -52,13 +52,13 @@ Depuis le dossier qui contient `importer.py`, après installation des dépendanc
 **Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P44-Difficile --vies 5 --difficulte difficile --son-demo sans
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P45-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 **Linux ou macOS avec l’environnement Python activé**
 
 ```bash
-python3 importer.py "/chemin/wolf3dsw.zip" --sortie P44-Difficile --vies 5 --difficulte difficile --son-demo sans
+python3 importer.py "/chemin/wolf3dsw.zip" --sortie P45-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 | Option | Valeurs acceptées | Valeur si omise |
@@ -67,7 +67,7 @@ python3 importer.py "/chemin/wolf3dsw.zip" --sortie P44-Difficile --vies 5 --dif
 | `--difficulte` | `normale`, `difficile` | `normale` |
 | `--son-demo` | `avec`, `sans` | `avec` |
 
-Ouvrir `P44-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la R31 distribuée.
+Ouvrir `P45-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la R31 distribuée.
 
 ## Jouer
 
@@ -104,7 +104,7 @@ Le convertisseur contrôle les noms des onze pistes WL1 puis produit quinze affe
 
 ## Timbres et percussions R24
 
-Pour une installation R23 existante, réinstaller les dépendances du kit P44. PyOPL 2.0 sert uniquement à la construction. Le convertisseur reconnaît l’instrument de percussion dans les événements fournis, synthétise ses frappes isolées et les encode en ADPCM-B dans l’espace libre de V1. La cartouche les déclenche au tempo du Z80 avec leur dynamique d’origine. Les six canaux ADPCM-A restent disponibles pour les effets. Le rapport ym2610 indique les nombres de frappes et de variantes par piste.
+Pour une installation R23 existante, réinstaller les dépendances du kit P45. PyOPL 2.0 sert uniquement à la construction. Le convertisseur reconnaît l’instrument de percussion dans les événements fournis, synthétise ses frappes isolées et les encode en ADPCM-B dans l’espace libre de V1. La cartouche les déclenche au tempo du Z80 avec leur dynamique d’origine. Les six canaux ADPCM-A restent disponibles pour les effets. Le rapport ym2610 indique les nombres de frappes et de variantes par piste.
 
 ## R27 · Contact et gros plans
 
