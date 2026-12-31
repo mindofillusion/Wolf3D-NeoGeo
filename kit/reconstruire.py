@@ -1,5 +1,6 @@
-"""Réassembler la P44 avec les ressources déjà converties de la P44 ou de la R32."""
+"""Réassembler la P45 depuis une P45, une P44 ou une R32 de référence."""
 import argparse
+import struct
 from hashlib import sha256
 from pathlib import Path
 
@@ -11,17 +12,21 @@ R32 = "199ba47d3f79a4c1dc0362bdeb818e2a65889af20796aa6055039e789a8b50d5"
 P44 = "772f776cbb0d59d0a03d11586e7d92447ad3c5ec3e69e1e4fd8255229f22b9f2"
 
 
+P45 = "6bb3f7e01e77f65a7189a2a4441dd9421fd69a2e041aa7bc95e1779c8dae4ca7"
+
+AES = "762ce92e3232ffc247ffb145456f53d7a55e383ed97765d9acb02d2cf9592093"
+
 def reconstruire(source, sortie):
-    moteur = Path(__file__).parent / "moteur"
+    rom = bytearray(source.read_bytes())
+    base = sha256(rom).hexdigest()
+    if base not in (R32, P44, P45, AES):
+        raise ValueError("Il faut une P45 AES ou une MVS P45, P44 ou R32 avec les réglages par défaut")
+    cible = AES if base == AES else P45
+    moteur = Path(__file__).parent / ("moteur-aes" if cible == AES else "moteur")
     start = (moteur / "start.bin").read_bytes()
     rust = (moteur / "rust.bin").read_bytes()
     if len(start) > 4096 or len(rust) > 61440:
         raise ValueError("Programme trop grand pour la zone de code de P1")
-
-    rom = bytearray(source.read_bytes())
-    base = sha256(rom).hexdigest()
-    if base not in (R32, P44):
-        raise ValueError("Il faut la cartouche P44 ou R32 avec les réglages par défaut")
 
     # Même mise en page et mêmes options MVS que dans outils/pack.py.
     code = bytearray(start.ljust(4096, b"\0") + rust.ljust(61440, b"\0"))
@@ -40,16 +45,23 @@ def reconstruire(source, sortie):
         fill(program)
         program[::2], program[1::2] = program[1::2], program[::2]
         rom[4096:4096 + len(program)] = program
-    if sha256(rom).hexdigest() != P44:
-        raise ValueError("Le moteur ne reproduit pas la P44 validée")
+    # Le début de M1 suit P et S. Conserver les répertoires à partir de 0x700.
+    taille_p, taille_s, taille_m = struct.unpack_from("<3I", rom, 4)
+    debut = 4096 + taille_p + taille_s
+    pilote = (moteur / "mute.bin").read_bytes()
+    if not 0 < len(pilote) <= 0x700 <= taille_m:
+        raise ValueError("Taille du pilote Z80 incompatible")
+    rom[debut:debut + len(pilote)] = pilote
+    if sha256(rom).hexdigest() != cible:
+        raise ValueError("Le moteur ne reproduit pas la P45 validée")
     with sortie.open("xb") as fichier:
         fichier.write(rom)
-    print("Wolf3D-NeoGeo P44 · SHA-256", P44)
+    print("Wolf3D-NeoGeo P45", "AES" if cible == AES else "MVS", "· SHA-256", cible)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Fichier .neo P44 ou R32 avec réglages par défaut")
+    parser.add_argument("source", type=Path, help="Fichier .neo P45, P44 ou R32 avec réglages par défaut")
     parser.add_argument("sortie", type=Path, help="Nouveau fichier .neo")
     args = parser.parse_args()
     try:

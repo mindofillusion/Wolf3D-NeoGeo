@@ -1,5 +1,6 @@
 /build/
 /kit/moteur/
+/kit/moteur-aes/
 *.neo
 *.WL1
 *.WL6

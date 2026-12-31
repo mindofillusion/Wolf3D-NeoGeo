@@ -1,16 +1,25 @@
 # Wolf3D-NeoGeo
 
-**Peut-on jouer au premier épisode de Wolfenstein 3D sur une Neo Geo MVS ?** Les dix cartes de l’épisode shareware sont jouables, étage secret compris. Le moteur calcule la vue pendant la partie. Il tourne sur le 68000 avec du code Rust `no_std` compilé par [IR68](https://github.com/mindofillusion/ir68), de l’assembleur et un pilote Z80 pour le YM2610.
+**Wolf3D-NeoGeo P45 pour AES et MVS** · Les dix cartes de l’épisode shareware sont jouables, étage secret compris. Le moteur calcule la vue pendant la partie. Il tourne sur le 68000 avec du code Rust `no_std` compilé par [IR68](https://github.com/mindofillusion/ir68), de l’assembleur et un pilote Z80 pour le YM2610.
 
-[**Télécharger la ROM .neo**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo.neo) · [**Package complet P44**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44.zip) · [Réglages MVS](docs/Reglages.md) · [Toutes les archives](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44)
+## Télécharger
 
-![Accueil du jeu](docs/images/titre.png) ![Gardes à l’étage 5](docs/images/etage5.png)
+[**ROM AES · Salon**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-AES.neo) · [**ROM MVS · Arcade**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-MVS.neo) · [**Pack complet**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45.zip)
+
+[Kit de construction](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-Kit.zip) · [Essais et relevés](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-Mesures.zip) · [Empreintes SHA-256](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/SHA256SUMS.txt)
+
+Le pack réunit les deux ROM, les sources, les deux moteurs compilés, le kit, les guides et les mesures. Les archives de sources automatiques de GitHub demandent de [compiler les moteurs](docs/Compilation.md).
+
+![Accueil de la version de salon](docs/images/titre-aes.png) ![Choix de la difficulté](docs/images/difficulte-aes.png)
 
 ## Lancer une partie
 
-1. Ouvrir `Wolf3D-NeoGeo.neo` dans Geolith en mode MVS avec son propre BIOS Neo Geo. La cartouche contient les données converties de l’édition WL1. Aucun fichier DOS supplémentaire n’est nécessaire pour jouer.
-2. Démarrer à froid, sans restaurer un état instantané d’une ancienne version. Appuyer sur **Start** pour créditer et commencer, ou sur **B** pour afficher les commandes.
-3. En fin d’étage, appuyer sur **A** pour continuer. La saisie du nom utilise haut, bas et A. Gauche corrige la lettre précédente.
+Choisir le système correspondant dans Geolith avec son propre BIOS. Démarrer à froid. Chaque ROM contient déjà les ressources converties de la démo WL1.
+
+- **[AES · Salon](docs/Salon.md)** — Appuyer sur Start ou A. Choisir l’une des quatre difficultés avec Haut et Bas, puis valider avec A ou un nouvel appui sur Start. B revient à l’accueil. La partie démarre avec trois vies.
+- **[MVS · Arcade](docs/Reglages.md)** — Start, une pièce ou A lance directement la partie. Le BIOS de la borne règle la difficulté, les vies par crédit et le son de la démo.
+
+À l’accueil, **B** affiche les commandes et **C** les records. En fin d’étage, **A** permet de continuer. Pour saisir ses initiales, utiliser Haut, Bas et A. Gauche corrige la lettre précédente.
 
 | Commande | En partie |
 | --- | --- |
@@ -20,11 +29,17 @@
 | B | Ouvrir une porte, pousser un mur secret ou utiliser l’ascenseur |
 | C + gauche ou droite | Faire un pas de côté |
 | D | Changer d’arme hors tir |
-| Start ou pièce | Ajouter un crédit, trois vies par défaut, jusqu’à 99 vies |
+| Start ou pièce sur MVS, Start sur AES | Ajouter un crédit, trois vies par défaut, jusqu’à 99 vies |
 
 Une vie ordinaire ramène à l’entrée de l’étage. Au dernier décès, un crédit dans les dix secondes du **Continue** permet de se relever sur place. On peut tourner pendant la remontée. La protection de cinq secondes commence une fois debout.
 
-## Régler la difficulté, les vies et le son
+## P45 · Son et affichage
+
+En combat dense, la file du Z80 accepte désormais 31 effets en attente. Sur les 60 essais de surcharge MVS, les 20 240 demandes ont déclenché un effet, contre 990 rejets sur la P44. [Mesures audio](docs/Audio-P45.md)
+
+Les deux éditions ont terminé le [parcours de contrôle](docs/Validation.md) avec 30 300 points dans Geolith. Le moteur a présenté en moyenne 36,32 pages/s sur AES et 36,31 sur MVS. La banque C occupe 64 Mio dans les deux ROM.
+
+## MVS · Régler la difficulté, les vies et le son
 
 Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouvrir le menu de la borne avant de lancer une partie.
 
@@ -38,7 +53,7 @@ Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouv
 | `DIFFICULTE` | NORMALE ou DIFFICILE | NORMALE |
 | `SON DEMO` | AVEC ou SANS | AVEC |
 
-Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P44 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
+Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P45 MVS lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
 
 [Guide détaillé des réglages, du Continue et de l’importateur](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Reglages.md)
 
@@ -57,7 +72,7 @@ La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith M
 ## Construire et étudier le projet
 
 - [Fonctionnement du moteur et changements depuis la R31](docs/Moteur.md) · [Relevés de cadence](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Mesures.zip).
-- Le [kit prêt à importer](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Kit.zip) utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
+- Le [kit P45](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-Kit.zip) utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
 - Le [guide de compilation](docs/Compilation.md) explique comment reconstruire le moteur depuis les sources, puis fabriquer une cartouche.
 - [Simulation et rendu](src/game.rs) · [Traversée de la grille](src/fps68.s) · [Projection des murs](src/wall68.s) · [Sprites](src/scan68.s) · [Audio Z80](src/ym2610.asm) · [Importateur](kit/importer.py).
 - Le dossier [ir68](ir68/) contient les composants utilisés pour cette révision. Le [dépôt IR68](https://github.com/mindofillusion/ir68) suit l’évolution du compilateur et des bibliothèques.

@@ -12,7 +12,7 @@ RED=(136,0,0); SHADE=(88,12,4); BLACK=(0,0,0); LIGHT=(204,196,188)
 GOLD=(252,232,72); RIM=(184,44,28); DARK=(48,0,0); PAPER=(248,248,232)
 TEXT=[BLACK,SHADE,RED,GOLD,LIGHT,PAPER,RIM,DARK,(240,116,28),(132,124,116),(32,28,24),(96,92,88),(224,44,24),(64,56,48),(156,152,152)]
 
-def render(r,p,compact,cache):
+def render(r,p,compact,cache,aes=False):
  def intern(raw):
   if raw not in cache:
    cache[raw]=len(compact)//64
@@ -105,15 +105,17 @@ def render(r,p,compact,cache):
  text(im,'Haut / Bas : lettre     A : valider',151,LIGHT,no=1)
  text(im,'Gauche : corriger',167,GOLD,no=1)
  screen(im,2)
- im,d=plate(22)
- d.rectangle((0,0,319,55),fill=RED)
- d.rectangle((0,10,319,45),fill=BLACK)
- d.rectangle((80,3,239,52),fill=DARK,outline=RIM)
- d.rectangle((82,5,237,50),fill=BLACK,outline=(90,86,80))
- for x in (88,231):
-  for y in (10,45):d.ellipse((x-1,y-1,x+1,y+1),fill=LIGHT)
- text(im,'Commandes',22,RIM)
- text(im,'Commandes',20,PAPER)
+ def heading(label):
+  im=Image.new('RGB',(320,224),RED);d=ImageDraw.Draw(im)
+  d.rectangle((0,10,319,45),fill=BLACK)
+  d.rectangle((80,3,239,52),fill=DARK,outline=RIM)
+  d.rectangle((82,5,237,50),fill=BLACK,outline=(90,86,80))
+  for x in (88,231):
+   for y in (10,45):d.ellipse((x-1,y-1,x+1,y+1),fill=LIGHT)
+  text(im,label,22,RIM)
+  text(im,label,20,PAPER)
+  return im,d
+ im,d=heading('Commandes')
  box(d,12,56,307,195)
  for i,(l,v) in enumerate([('Haut / Bas','Avancer / Reculer'),('Gauche / Droite','Tourner')]):
   text(im,l,62+15*i,GOLD,27,1);text(im,v,62+15*i,LIGHT,164,1)
@@ -168,7 +170,7 @@ def render(r,p,compact,cache):
    store(0x1d2200+k*256+j*8,exact(im))
  for k in range(6):
   im=Image.new('RGB',(320,224));footer(im)
-  if k&1:text(im,'INSERT COIN',205,GOLD)
+  if k&1:text(im,'PRESS START' if aes else 'INSERT COIN',205,GOLD)
   im.paste(BLACK,(8,204,96,220));im.paste(BLACK,(224,204,312,220))
   text(im,'B  Aide' if k<2 else 'B  Retour',208,LIGHT,22,1)
   text(im,'A  Jouer' if k>=4 else 'C  Scores',208,LIGHT,240,1)
@@ -186,3 +188,31 @@ def render(r,p,compact,cache):
   assert len(pad)==745
   at=0x1d5000+1024*i
   p[at:at+len(pad)]=pad
+
+ if aes:
+  # FIX opaque. Les quatre lignes partagent les mêmes glyphes. Une palette
+  # par ligne permet de déplacer la surbrillance sans redessiner le texte.
+  if any(p[0x1dc000:0x1dd200]):raise ValueError("Zone du menu AES occupée")
+  im,d=heading('Nouvelle partie')
+  text(im,'Difficulte',58,GOLD)
+  box(d,27,79,293,188)
+  box(d,252,107,283,148)
+  for i,label in enumerate(("Can I play, Daddy?", "Don't hurt me.", "Bring 'em on!", "I am Death incarnate!")):
+   text(im,label,89+i*24,LIGHT,64)
+  text(im,'A ou Start   Jouer       B   Retour',198,PAPER,no=1)
+  cells=exact(im)
+  for x in range(8,32):
+   for y in range(11,23):cells[x*28+y]|=(1+(y-11)//3)<<12
+  store(0x1dc000,cells)
+  for i in range(4):
+   addr=0x1dca00+i*512
+   for bank in range(5):
+    pal(addr+32*bank,[encode(GOLD if bank==1+i and c==LIGHT else c) for c in TEXT])
+   face=r.pic(31+i).quantize(colors=15,dither=Image.Dither.NONE)
+   colors=face.getpalette()[:45]
+   pal(addr+160,[encode(tuple(colors[j:j+3])) for j in range(0,len(colors),3)])
+   pixels=np.array(face,dtype=np.uint8)+1
+   store(addr+192,[0x5000|intern(pixels[y:y+8,x:x+8].tobytes()) for x in range(0,24,8) for y in range(0,32,8)])
+   cursor=Image.new('RGB',(24,96),SHADE)
+   cursor.paste(r.pic(23),(0,i*24))
+   store(addr+216,exact(cursor))

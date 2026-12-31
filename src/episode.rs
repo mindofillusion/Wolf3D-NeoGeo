@@ -110,7 +110,7 @@ const REACH:i32=0x100c00;
  let fx=if id<=9{23}else if id==11||id==22{24}else if id==15{25}else if id==16{26}else if id==21{12}else if id==23{14}else if id>=17{27}else{28};
  sound(fx);true
 }
-#[inline(always)] unsafe fn mapped(tile:i32)->i32{if tile<512{tile}else{h(0x2e0000+(tile<<1))}}
+#[inline(always)] unsafe fn mapped(tile:i32)->i32{if tile<(if cfg!(aes){256}else{512}){tile}else{h(0x2e0000+(tile<<1))}}
 #[inline(always)] unsafe fn gun_index()->i32{
  let phase=if s(9)==0{0}else if s(9)==1||s(9)>3{2}else{1};
  mul(s(60),3)+phase
@@ -177,7 +177,12 @@ include!("arcade.rs");
  value(33,21,points(),1);
  pb(0x320000,if level==8{18}else{17})
 }
+#[cfg(aes)]
+include!("salon.rs");
+
 #[inline(never)] unsafe fn begin(next:bool,key:i32){
+ #[cfg(aes)]
+ if !next&&s(39)!=CHOICE{open_difficulty(key);return}
  let lives=s(38);let health=s(6);let ammo=s(7);let score=s(10);
  let weapon=s(60);let best=s(61);let used=s(43);
  if next{
@@ -189,6 +194,8 @@ include!("arcade.rs");
 #[inline(never)] unsafe fn menu(now:i32){
  pet();let mode=s(39);let key=PROFILE.remap(!b(0x300000)&255)&255;
  let press=key&!s(12);w(12,key);
+ #[cfg(aes)]
+ if mode==CHOICE{difficulty(key,press);return}
  let elapsed=since(now,s(40));
  if mode==10{
   let i=s(86);
@@ -243,6 +250,7 @@ include!("arcade.rs");
  v
 }
 #[inline(never)] unsafe fn backup(save:bool){
+ if cfg!(aes){return}
  let p=slot();if p==0{return}
  let mut best=0;let mut seq=0;let mut a=p;
  while a<=p+64{

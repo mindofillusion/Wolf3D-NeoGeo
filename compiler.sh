@@ -2,9 +2,16 @@
 # Recompiler les cinq composants du kit avec IR68.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd)
+options=()
+asm_options=()
+case "${1:-mvs}" in
+    mvs) moteur=moteur ;;
+    aes) moteur=moteur-aes; options=(--cfg aes); asm_options=(-DAES_HOME=1) ;;
+    *) echo "Usage: bash compiler.sh [mvs|aes]" >&2; exit 2 ;;
+esac
 P=$ROOT/ir68
 mkdir -p "$ROOT/build"
-W=$(mktemp -d "$ROOT/build/p44.XXXXXXXX")
+W=$(mktemp -d "$ROOT/build/p45.XXXXXXXX")
 echo "Dossier de compilation : $W"
 m=$W/m68k
 mkdir -p "$m"
@@ -63,7 +70,7 @@ else
 fi
 rustc --edition 2021 --crate-name ir68_portal --crate-type rlib -O "$P/ir68_portal/lib.rs" -o "$W/libir68_portal.rlib"
 sed '/^pub extern "C" fn ir68_\(wide\|det2\|dot2\)(/i#[inline(never)]' "$P"/ir68_3d/fixed.rs >"$W/kernels.rs"
-python3 -B "$P/ir68_codegen/compiler.py" --word-guards "${proof[@]}" --out "$W/game.o" -- rustc "${common[@]:2}" -L "dependency=$m" "${libs[@]}" --crate-name game "$W/game.rs"
+python3 -B "$P/ir68_codegen/compiler.py" --word-guards "${proof[@]}" --out "$W/game.o" -- rustc "${common[@]:2}" -L "dependency=$m" "${libs[@]}" --crate-name game "${options[@]}" "$W/game.rs"
 rustc --edition 2021 --crate-name ir68_3d --crate-type rlib -O "$P"/ir68_3d/lib.rs -o "$W/libir68_3d.rlib"
 (
 cd "$W"
@@ -80,10 +87,10 @@ m68k-linux-gnu-nm game.elf | awk '$3=="ir68_scb3_100400_96_100800_64"{print "FLI
 sed -e '/IR68 AUDIO LAB/r softdip.inc' -e '/IR68 AUDIO LAB/d' -e '/dcb.b 48,0/d' -e '/ifd IR68_ARITH/,$d' -e '/addq.w #1,[$]100200/r protection.inc' "$W/startup.s.in" > startup.s
 sed -i -e '/^irq2:/a\    move.w $100206.l,$401ffe.l' -e '/^    jsr INIT_RUST.l/a\    move.w #0,$3c0008\n    move.w  #47568,$3c000a\n    move.w #$50,$3c0006' -e '/^\.loop:/a\    move.w $100200.l,d0\n.await_vbl:' -e '/^    stop /a\    cmp.w $100200.l,d0\n    beq.s .await_vbl' startup.s
 sed 's/^    dc.w 2$/    dc.w 44/;s/\$100000,\$100100/\$200000,\$100100/' "$W/header.inc.in" >header.inc
-"$IR68_VASM" -m68000 -quiet -Fbin -o start.bin startup.s
+"$IR68_VASM" -m68000 -quiet "${asm_options[@]}" -Fbin -o start.bin startup.s
 pasmo --bin ym2610.asm mute.bin
 python3 "$ROOT/ir68/ir68_codegen/vram68.py" game.elf --startup start.bin >vram32.json || { cat vram32.json >&2; exit 1; }
 
-mkdir -p "$ROOT/kit/moteur"
-cp rust.bin start.bin center.bin angles.bin mute.bin "$ROOT/kit/moteur/"
-echo "Moteur disponible dans kit/moteur"
+mkdir -p "$ROOT/kit/$moteur"
+cp rust.bin start.bin center.bin angles.bin mute.bin "$ROOT/kit/$moteur/"
+echo "Moteur disponible dans kit/$moteur"

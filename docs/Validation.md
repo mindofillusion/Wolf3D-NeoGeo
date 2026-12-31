@@ -1,4 +1,41 @@
-# Wolf3D-NeoGeo P44 · Régularité de l’affichage
+# Wolf3D-NeoGeo P45 · Validation Geolith
+
+## Campagne des deux éditions
+
+Le même enregistrement de manette parcourt les dix cartes, dont l’étage secret. Sur AES, le banc sélectionne le premier choix avant le rejeu pour retrouver les groupes et dégâts de la difficulté normale MVS. Le parcours de 66 426 balayages utilise les entrées de manette seules. Les deux parties atteignent la victoire au balayage 66 263, en comptant depuis zéro, avec **30 300 points**. Les compteurs de score du fichier brut sont en dizaines de points.
+
+| Mesure en jeu | [AES](mesures/p45/aes-campagne.json) | [MVS](mesures/p45/mvs-campagne.json) |
+| --- | ---: | ---: |
+| Présentations par seconde | 36,320 | 36,314 |
+| Minimum sur 59 balayages consécutifs | 33 | 33 |
+| Intervalles de 1 balayage | 14 789 | 14 777 |
+| Intervalles de 2 balayages | 25 032 | 25 038 |
+| Intervalles plus longs | 0 | 0 |
+| Erreurs signalées par le cœur | 0 | 0 |
+
+Le [script de campagne](../tests/campagne.py) observe le changement de page au mot 0x100400 entre balayages consécutifs d’un même étage en mode jeu. Il compte aussi les attentes du début d’étage dans le calcul de la moyenne et coupe les fenêtres aux changements de mode ou d’étage. Une présentation peut répéter des pixels. La cadence du jeu et celle de sa simulation sont distinctes.
+
+Les transitions depuis le lancement concordent. Du balayage 10 à la fin, les empreintes des images complètes diffèrent sur 87 balayages et les mots d’état suivis sur 127. Score, vies et mode concordent à chaque relevé. La campagne ne garantit pas la cadence de chaque combat possible. Le [banc de surcharge MVS](Audio-P45.md) conserve les 111 intervalles de trois balayages déjà observés en P44 avec 32 adversaires. Le matériel physique et les campagnes complètes des trois autres difficultés AES restent à tester.
+
+## Menu et crédits
+
+Le [test des crédits](../tests/credits.py) vérifie séparément les quatre choix sur AES et les réglages par défaut sur MVS. Il force les deux décès en écrivant en RAM les vies ou la santé, puis observe la reprise réelle du moteur. [Résultats des cinq essais](mesures/p45/credits.txt)
+
+- Sur AES, un appui maintenu à l’accueil reste au choix de la difficulté. Le curseur boucle dans les deux sens. Annulation, validation avec A ou Start et accès depuis l’aide, le classement et la démonstration sont contrôlés.
+- Les compteurs passent de 3 à 6 puis plafonnent à 99. Une mort ordinaire ramène à l’entrée. Le Continue après la dernière vie rend trois vies aux mêmes coordonnées. La rotation est possible pendant la remontée. La protection démarre avec 296 balayages une fois debout.
+
+## Reproduire les essais
+
+Depuis un répertoire neuf sous Linux, copier les deux cartouches sous les noms aes.neo et mvs.neo et fournir ses propres BIOS aes.zip et neogeo.zip. Le banc utilise le cœur instrumenté geo28.so identifié dans Controles/entrees.sha256 de l’[archive des mesures](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-Mesures.zip). Ce cœur de mesure et les BIOS ne sont pas distribués. Geolith standard permet de jouer mais n’expose pas cette interface. Copier Controles/pad44.bin à côté des ROM et exécuter sans optimisation Python. Dans le pack complet, les scripts figurent aussi sous tests/.
+
+    python3 tests/campagne.py aes
+    python3 tests/campagne.py mvs
+    for i in 0 1 2 3; do python3 tests/credits.py aes "$i"; done
+    python3 tests/credits.py mvs 0
+
+Chaque trace binaire contient par balayage un CRC32 vidéo, un mot de page et les mots Rust 2 à 10, 38 et 39. Le format est big-endian sur 28 octets. L’archive contient les deux traces et le script de comparaison.
+
+## Historique P44 · Régularité de l’affichage
 
 Sur les 66 426 balayages du rejeu Geolith MVS, la campagne se termine avec 30 300 points. La P44 supprime les 25 intervalles de trois balayages entre présentations de la P43. Les 17 écarts visibles de plus de deux balayages avec direction maintenue disparaissent aussi.
 

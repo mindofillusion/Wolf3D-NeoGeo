@@ -1,16 +1,18 @@
-# Wolf3D-NeoGeo P44 · Importateur local Neo Geo MVS
+# Wolf3D-NeoGeo P45 · Importateur local Neo Geo AES et MVS
 
 Cet outil assemble les dix cartes de l'épisode WL1. Le moteur Rust compilé par IR68 et le pilote Z80 sont fournis. Le kit ne contient ni BIOS, ni ROM jouable, ni données du jeu DOS.
  
-Le libellé MVS est WOLF3D-NEOGEO. Le numéro de cartouche reste 0x0729.
+Pour le salon, choisir **--systeme aes** avec les données WL1. Start ou A ouvre le choix de difficulté. Haut et Bas déplacent le curseur. A ou un nouvel appui sur Start valide, B annule. Les trois vies par crédit sont fixes et le monnayeur est ignoré. Les scores restent en mémoire pendant la session. [Guide AES](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Salon.md)
+
+Pour une borne, **--systeme mvs** est le choix par défaut. Le libellé MVS est WOLF3D-NEOGEO. Le numéro de cartouche reste 0x0729.
 
 ## Reconstruire avec une cartouche existante
 
-Depuis le dossier du kit extrait, utiliser Python 3.11 ou ultérieur et la cartouche P44 avec les réglages par défaut.
+Depuis le dossier du kit extrait, utiliser Python 3.11 ou ultérieur et la P45 AES pour une AES, ou une MVS P45, P44 ou R32 avec les réglages par défaut pour une MVS. La reconstruction détecte automatiquement le système et le conserve.
 
-    python reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P44.neo
+    python reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P45.neo
 
-Le script assemble les composants du démarrage et du programme avec les ressources déjà converties, puis vérifie la cartouche entière. Il accepte également la R32 de référence et y ajoute les tables d’intersections. La banque graphique R31 est différente. Pour passer de R31 à P44, télécharger la [nouvelle version](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44) ou réimporter les données WL1. Choisir un fichier de destination qui n’existe pas encore.
+Le script assemble le démarrage, le programme 68000 et le pilote Z80 avec les ressources déjà converties, puis vérifie la cartouche entière. Il accepte également la R32 de référence et y ajoute les tables d’intersections. La banque graphique R31 est différente. Pour passer de R31 à P45, réimporter les données WL1 ou partir de la [cartouche P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44). Choisir un fichier de destination qui n’existe pas encore.
 
 ## Construire
 
@@ -20,14 +22,15 @@ Ouvrir le dossier du kit extrait. Installer Python 64 bits 3.11 à 3.13. Sous Wi
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --verifier
-.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie MaCartouche
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie MaCartoucheMVS
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --systeme aes --sortie MaCartoucheAES
 ```
 
-Le glisser-déposer du ZIP sur Construire.cmd utilise cet environnement. Sur Linux ou macOS, employer python3 pour créer l'environnement puis .venv/bin/python pour les commandes suivantes. Le dossier de sortie doit être nouveau. Prévoir 2 Gio de mémoire disponible.
+Le glisser-déposer du ZIP sur Construire.cmd utilise cet environnement et génère la MVS. Sur Linux ou macOS, employer python3 pour créer l'environnement puis .venv/bin/python pour les commandes suivantes. Le dossier de sortie doit être nouveau. Prévoir 2 Gio de mémoire disponible.
 
 L'importateur accepte une archive ou un dossier contenant les neuf fichiers de l'édition reconnue. Il contrôle les empreintes des fichiers AUDIOHED, AUDIOT, GAMEMAPS, MAPHEAD, VGADICT, VGAGRAPH, VGAHEAD, VSWAP en .WL1 et WOLF3D.EXE. Il extrait la palette du dernier sans exécuter le programme DOS. La conversion utilise uniquement les données fournies localement. Le rapport donne les empreintes, les effectifs et les réglages. Ouvrir Wolf3D-NeoGeo.neo avec un émulateur compatible et son propre BIOS MVS.
 
-## Régler la difficulté, les vies et le son
+## MVS · Régler la difficulté, les vies et le son
 
 Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouvrir le menu de la borne avant de lancer une partie.
 
@@ -41,7 +44,7 @@ Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouv
 | `DIFFICULTE` | NORMALE ou DIFFICILE | NORMALE |
 | `SON DEMO` | AVEC ou SANS | AVEC |
 
-Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P44 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
+Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P45 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
 
 [Guide détaillé des réglages, du Continue et de l’importateur](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Reglages.md)
 
@@ -52,13 +55,13 @@ Depuis le dossier qui contient `importer.py`, après installation des dépendanc
 **Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P44-Difficile --vies 5 --difficulte difficile --son-demo sans
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P45-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 **Linux ou macOS avec l’environnement Python activé**
 
 ```bash
-python3 importer.py "/chemin/wolf3dsw.zip" --sortie P44-Difficile --vies 5 --difficulte difficile --son-demo sans
+python3 importer.py "/chemin/wolf3dsw.zip" --sortie P45-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 | Option | Valeurs acceptées | Valeur si omise |
@@ -67,11 +70,11 @@ python3 importer.py "/chemin/wolf3dsw.zip" --sortie P44-Difficile --vies 5 --dif
 | `--difficulte` | `normale`, `difficile` | `normale` |
 | `--son-demo` | `avec`, `sans` | `avec` |
 
-Ouvrir `P44-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la R31 distribuée.
+Ouvrir `P45-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la R31 distribuée.
 
 ## Jouer
 
-- START ou pièce lance la partie. A permet aussi de commencer à l'accueil. B ouvre l'aide et C le classement.
+- Sur MVS, START ou pièce lance la partie. A permet aussi de commencer à l'accueil. B ouvre l'aide et C le classement.
 - Haut et bas pour se déplacer, gauche et droite pour tourner. Maintenir C pour le pas latéral. A attaque, B actionne une porte, un secret ou l'ascenseur, D change d'arme hors tir.
 - En partie, START ou pièce ajoute un lot, avec un plafond de 99. Une vie ordinaire repart à l'entrée de l'étage. Au dernier décès, un crédit pendant les dix secondes du Continue reprend sur place avec un lot. Seule la rotation est disponible pendant la remontée. Le portrait signale les cinq secondes de protection.
 - A passe au prochain étage après le bilan. Saisir les initiales avec haut, bas et A. Gauche revient à la lettre précédente. La conservation des scores nécessite la sauvegarde de la mémoire MVS dans l'émulateur.
@@ -80,7 +83,7 @@ Les armes et les objets utilisent les graphismes importés, adaptés aux palette
 
 ## Boucle de démonstration R22
 
-Après 60 secondes à l’accueil, le moteur charge une partie de démonstration au milieu du deuxième étage pendant 30 secondes. Le tableau des cinq meilleurs scores reste ensuite visible 10 secondes. INSERT COIN clignote pendant tout le cycle. START, une pièce ou A lance une partie neuve à l’étage 1. Les entrées de la démonstration sont enregistrées, les images et les réactions des ennemis sont calculées par la cartouche. La démo utilise la difficulté normale et ne modifie pas les records.
+Après 60 secondes à l’accueil, le moteur charge une partie de démonstration au milieu du deuxième étage pendant 30 secondes. Le tableau des cinq meilleurs scores reste ensuite visible 10 secondes. Sur MVS, INSERT COIN clignote pendant tout le cycle. START, une pièce ou A lance une partie neuve à l’étage 1. Sur AES, PRESS START clignote et Start ou A ouvre le menu de difficulté. Les entrées de la démonstration sont enregistrées, les images et les réactions des ennemis sont calculées par la cartouche. La démo utilise la difficulté normale et ne modifie pas les records.
 
 La couverture 320 × 200, les polices, le pointeur et la plaque High Scores sont lus localement dans les fichiers DOS. Les palettes sont adaptées aux tuiles Neo Geo. Lors de la saisie des initiales, la lettre active est jaune. Haut et bas la modifient, gauche corrige la précédente, A confirme.
 
@@ -104,7 +107,7 @@ Le convertisseur contrôle les noms des onze pistes WL1 puis produit quinze affe
 
 ## Timbres et percussions R24
 
-Pour une installation R23 existante, réinstaller les dépendances du kit P44. PyOPL 2.0 sert uniquement à la construction. Le convertisseur reconnaît l’instrument de percussion dans les événements fournis, synthétise ses frappes isolées et les encode en ADPCM-B dans l’espace libre de V1. La cartouche les déclenche au tempo du Z80 avec leur dynamique d’origine. Les six canaux ADPCM-A restent disponibles pour les effets. Le rapport ym2610 indique les nombres de frappes et de variantes par piste.
+Pour une installation R23 existante, réinstaller les dépendances du kit P45. PyOPL 2.0 sert uniquement à la construction. Le convertisseur reconnaît l’instrument de percussion dans les événements fournis, synthétise ses frappes isolées et les encode en ADPCM-B dans l’espace libre de V1. La cartouche les déclenche au tempo du Z80 avec leur dynamique d’origine. Les six canaux ADPCM-A restent disponibles pour les effets. Le rapport ym2610 indique les nombres de frappes et de variantes par piste.
 
 ## R27 · Contact et gros plans
 

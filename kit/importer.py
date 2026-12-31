@@ -40,12 +40,15 @@ def main():
     parser.add_argument("demo",type=Path,help="Archive ZIP ou dossier de la démo WL1")
     parser.add_argument("--sortie",type=Path,default=Path("Wolf3D-NeoGeo-WL1"),help="Nouveau dossier de destination")
     parser.add_argument("--verifier",action="store_true",help="Examiner les fichiers source sans générer de ROM")
+    parser.add_argument("--systeme",choices=("mvs","aes"),default="mvs",help="MVS avec Soft DIP ou AES avec choix de difficulté")
     parser.add_argument("--vies",type=int,choices=(2,3,4,5),default=3,help="Vies par crédit par défaut")
     parser.add_argument("--difficulte",choices=("normale","difficile"),default="normale",help="Difficulté MVS par défaut")
     parser.add_argument("--son-demo",choices=("avec","sans"),default="avec",help="Son de la boucle de présentation")
     parser.add_argument("--inspecter-wl6",action="store_true",help="Inventaire des 60 cartes WL6 sans conversion")
     parser.add_argument("--episode",type=int,choices=range(1,7),help="Filtre du rapport WL6")
     args=parser.parse_args()
+    if args.systeme=="aes" and (args.vies,args.difficulte,args.son_demo)!=(3,"normale","avec"):
+        parser.error("Les réglages Soft DIP sont réservés au système mvs.")
     if args.inspecter_wl6:
         sys.path.insert(0,str(ROOT/"outils"))
         from wl6 import inspect
@@ -64,14 +67,16 @@ def main():
         with zipfile.ZipFile(w/"source.zip","w") as z:
             for k,b in sorted(files.items()):z.writestr(k,b)
         for name in ("rust.bin","start.bin","mute.bin","angles.bin","center.bin"):
-            shutil.copyfile(ROOT/"moteur"/name,w/name)
+            shutil.copyfile(ROOT/("moteur-aes" if args.systeme=="aes" else "moteur")/name,w/name)
         print("Conversion des palettes, des sprites et des textures des dix niveaux et de l’audio…",flush=True)
         env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1",TMPDIR=work,TMP=work,TEMP=work)
-        subprocess.run([sys.executable,"-B",str(ROOT/"outils"/"pack.py"),"source.zip",str(args.vies),"1" if args.difficulte=="difficile" else "0","1" if args.son_demo=="sans" else "0"],cwd=w,env=env,check=True)
+        subprocess.run([sys.executable,"-B",str(ROOT/"outils"/"pack.py"),"source.zip",str(args.vies),"1" if args.difficulte=="difficile" else "0","1" if args.son_demo=="sans" else "0",args.systeme],cwd=w,env=env,check=True)
         report=json.loads((w/"graphismes.json").read_text())
         report.pop("source",None)
         report["fichiers"]=REQUIRED
-        report["defauts_mvs"]=dict(vies=args.vies,difficulte=args.difficulte,son_demo=args.son_demo)
+        report["systeme"]=args.systeme
+        if args.systeme=="aes":report["salon"]=dict(vies=3,difficultes=4)
+        else:report["defauts_mvs"]=dict(vies=args.vies,difficulte=args.difficulte,son_demo=args.son_demo)
         rom=w/"Wolf3D-NeoGeo.neo"
         report["sha256"]=hashlib.sha256(rom.read_bytes()).hexdigest()
         out=w/"sortie"

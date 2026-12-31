@@ -16,9 +16,13 @@
     ; Lire COIN1, COIN2 et START1 même si le calcul de l'image
     ; occupe plusieurs balayages. Une action simultanée vaut un lot.
     movem.l d0-d1,-(sp)
+    ifd AES_HOME
+    moveq #3,d0   ; contacts du monnayeur inactifs sur AES
+    else
     moveq #0,d0
     move.b $320001.l,d0
     andi.w #3,d0
+    endc
     btst #0,$380000.l
     beq.s .pressed
     ori.w #4,d0
