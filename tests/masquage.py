@@ -1,4 +1,4 @@
-"""Audit des groupes émis par la P47 MVS, uniquement sur le banc de surcharge."""
+"""Audit des groupes émis par la P48 MVS, uniquement sur le banc de surcharge."""
 from geolith import c, d, w, cart, bios
 from pathlib import Path
 from zipfile import ZipFile
@@ -6,7 +6,7 @@ from io import BytesIO
 import hashlib, struct, json, zlib
 
 def start(disable):
-    assert hashlib.sha256(Path('mvs.neo').read_bytes()).hexdigest() == '4c6e364dd927cf4c68ae5f84adc222e98cde74ddea4ba3245d058107935c334b'
+    assert hashlib.sha256(Path('mvs.neo').read_bytes()).hexdigest() == '628f249d61a14f73f6d8bd3c27799542fd4aff692dafda22949c526cb7d4ecf6'
     d.vram.restype = c.c_void_p
     vram = d.vram()
     bank = (c.c_uint8 * (1<<26)).from_buffer(cart, len(cart)-(1<<26))
@@ -20,13 +20,21 @@ def start(disable):
     table = (c.c_void_p*65536).in_dll(d,'m68ki_instruction_jump_table')
     op = c.CFUNCTYPE(None)
     old = op(table[0x48e7])
+    masked = 0
+    compare = op(table[0xb5ef])
+    @op
+    def omitted():
+        nonlocal masked
+        if d.m68k_get_reg(None,29)==0xceba:
+            masked += 1
+        compare()
     ids = [0]*320
     serial = 0
     failed = []
     @op
     def track():
         nonlocal serial
-        if d.m68k_get_reg(None,29)==0xc096:
+        if d.m68k_get_reg(None,29) in (0xc926,0xcbe4):
             sp = d.m68k_get_reg(None,15) & 0xffff
             if sp>65512:
                 failed.append(sp)
@@ -69,16 +77,19 @@ def start(disable):
                     c.c_uint16.from_address(vram+2*(0x8200+base+j)).value=0
     def finish(seed,pages):
         table[0x48e7]=c.cast(old,c.c_void_p).value
+        table[0xb5ef]=c.cast(compare,c.c_void_p).value
         assert track and not failed and serial
         assert json.loads(Path('charge',str(seed)+'.json').read_text())==[seed,pages]
-        report=dict(frames=frames,crc=crc)
+        report=dict(omises=masked,frames=frames,crc=crc)
         path=Path('masques',str(seed)+'.json')
         if disable:
             ref=json.loads(path.read_text())
+            assert masked == ref["omises"]
             assert frames == ref['frames']
             assert crc == ref['crc'], [i for i in range(len(crc)) if crc[i]!=ref['crc'][i]][:10]
             Path('controle',path.name).write_text(json.dumps(crc)+'\n')
         else:
             path.write_text(json.dumps(report)+'\n')
     table[0x48e7]=c.cast(track,c.c_void_p).value
+    table[0xb5ef]=c.cast(omitted,c.c_void_p).value
     return record,finish

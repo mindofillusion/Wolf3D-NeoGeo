@@ -1,5 +1,6 @@
 #![no_std]
 mod cadence;
+mod coverage;
 // Wolf3D-NeoGeo. Grille nord positif, Q8. Caméra reculée, portes au centre de la case.
 use core::ptr::{read_volatile as rd,write_volatile as wr};
 use ir68_2d::input::Profile;
@@ -9,6 +10,7 @@ extern "C" {
  fn ir68_candidates();
  fn ir68_snapshot();
  fn ir68_tag(a:i32);
+ fn ir68_tracked(delta:i32)->i32;
  fn ir68_untag(a:i32);
  fn ir68_recall(pose:i32,angle:i32)->i32;
  fn ir68_store(pose:i32,angle:i32);
@@ -222,6 +224,17 @@ const LIST:i32=0x100900;
  let q=ir68_3d::octant::facing(x,y,mul);
  50+((q-dir)&7)
 }
+// Un seul rectangle par page. Les bandes rejetées par les murs ou le
+// cadre ne doivent jamais contribuer à la couverture du premier plan.
+const MASK:i32=0x100350;
+#[inline(never)] unsafe fn remember(pos:i32,code:i32,x:i32,step:i32,size:i32){
+ let radius=h(code);
+ if radius==0{return}
+ if h(pos)&h(pos+2)&h(pos+4)&h(pos+6)&h(pos+8)&h(pos+10)&h(pos+12)&h(pos+14)==0{return}
+ put(MASK+2,x+((mul(step,h(code+2))+128)>>8));
+ put(MASK+4,x+((mul(step,h(code+4))+128)>>8));
+ put(MASK,coverage::safe_half(mul(size,radius)))
+}
 // Le dernier groupe réservé est le plus proche. Les objets recouvrent le sol.
 #[inline(never)] unsafe fn upright(page:i32,avail:i32,cx:i32,z:i32,k:i32,bias:i32)->i32{
  let proj=0x72000+((z-bias)<<3);
@@ -277,7 +290,18 @@ const LIST:i32=0x100900;
  if skip==0{
   // En ordre décroissant, la première bande du groupe est la
   // seule directement réutilisable si elle est invisible.
-  return first+ir68_emit(slot,pos,x,step,n,z,height,size-1,0,tile,pal)
+  if s(143)<=0x1420{return first+ir68_emit(slot,pos,x,step,n,z,height,size-1,0,tile,pal)}
+  // Ligne source 255 transparente sur le plan normal. Les tuiles
+  // au-delà du dernier pixel du zoom ne contribuent donc pas.
+  let mut stride_x=step;
+  if stage==0&&trim==0&&size<128&&coverage::fits_height(h(MASK),size){
+   stride_x+=65536
+  }
+  let result=first+ir68_emit(slot,pos,x,stride_x,n,z,height,size-1,0,tile,pal);
+  if n==8&&size>=128&&h(MASK)==0&&s(48)==0&&x>=0&&x+total<=320{
+   remember(pos,0xf6000+(k<<6)+stage,x,step,size)
+  }
+  return result
  }
  while i<n{
   acc+=step;let width=acc>>8;acc&=255;
@@ -331,7 +355,7 @@ const BUSY:i32=0x10b200;
   let j=h(mta+8+2*i);i+=1;
   let m=MAP+(j<<3);
   let id=b(m+5);let kind=if id==2{1}else if id==3{0}else{id-2};
-  put(m+6,0);pb(m+5,0);
+  pb(m+7,0);pb(m+5,0);
   let f=b(src+0x9000+j);
   // Le plan WL1 encode les renforts moyen et difficile par paliers de 16.
   let skip=f>=if s(55)<2{16}else if s(55)==2{32}else{48};
@@ -344,7 +368,7 @@ const BUSY:i32=0x10b200;
  pet()
 }
 #[inline(never)] unsafe fn faces(o:i32,v:i32){
- w(130,0);w(133,0);w(92,0);let a=MAP+o;pb(a-512,v);pb(a+514,v);pb(a-7,v);pb(a+11,v)
+ w(130,0);w(133,0);w(92,0);let a=MAP+o;pb(a-512,v);pb(a+514,v);pb(a-7,v);pb(a+11,v);if v!=0{pb(a-506,128);pb(a+518,128);pb(a-2,128);pb(a+14,128)}
 }
 #[inline(never)] unsafe fn request(o:i32,f:i32){
  let mut g=DOOR;let mut free=0;
@@ -501,8 +525,8 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
  let mut f=0;
  if x!=0{f=b(m+if x>0{1}else{3})}
  if y!=0{
-  if x!=0&&(f!=0||b(m+(x<<3)+if y>0{0}else{2})!=0||b(m+(y<<9)+if x>0{1}else{3})!=0){return false}
-  f=b(m+if y>0{0}else{2})
+  if x!=0&&(f!=0||(b(m+(x<<3)+if y>0{0}else{2})&127)!=0||b(m+(y<<9)+if x>0{1}else{3})!=0){return false}
+  f=(b(m+if y>0{0}else{2})&127)
  }
  if x!=0&&y!=0{
   if b(BUSY+j+x)!=0||b(BUSY+j+(y<<6))!=0{return false}
@@ -515,6 +539,7 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
  if b(MAP+4+(next<<3))==2{return false}
  pb(BUSY+j,0);pb(BUSY+next,1);put(a+16,next);put(a+4,dir);put(a+18,256);true
 }
+#[no_mangle] pub unsafe extern "C" fn ir68_move_free(a:i32){walk(a,false)}
 #[inline(never)] unsafe fn walk(a:i32,patrol:bool){
  let mut left=h(a+18);
  if left==0{
@@ -640,7 +665,7 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
 #[no_mangle] pub unsafe extern "C" fn ir68_check_fire(a:i32){
  if clear(h(a),h(a+2),s(2),s(3),false){
   put(a+6,4);let id=h(a+14);put(a+28,if id==2{3}else if id==3{5}else{0});put(a+10,60);
- }else{ir68_walk(a,6)}
+ }else if h(a+18)==0{walk(a,false)}else{ir68_walk(a,6)}
 }
 #[inline(never)] unsafe fn advance_actors(){
  ir68_tick_list();
@@ -725,15 +750,9 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
  }
  w(27,32-avail);w(28,32-ground);
 }
-#[inline(never)] unsafe fn number(x:i32,n:i32,count:i32){
- let mut j=0;let mut v=n;
- while j<count{
-  let t=divpos(v,10);
-  let d=if v==0&&j!=0{0}else{v-(t<<3)-(t<<1)+1};
-  let tile=0x4000+220+(d<<1);
-  fix(x-j,25,tile);fix(x-j,26,tile+1);
-  v=t;j+=1;
- }
+extern "C"{fn ir68_digits(at:i32,n:i32,count:i32);}
+#[inline(always)] unsafe fn number(x:i32,n:i32,count:i32){
+ ir68_digits(ir68_2d::fix::address(x,25),n,count)
 }
 // 54 vies par crédit, 55 difficulté, 56 secondes visibles,
 // 57 fronts de crédit, 58 contacts, 59 fronts traités.
@@ -766,9 +785,10 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
  if s(98)==0{
  if s(45)!=s(38){w(45,s(38));number(14,s(38),2)}
  if s(1)==0||s(24)!=s(6){
-  w(24,s(6));number(23,s(6),3);
+  let old=s(24);w(24,s(6));number(23,s(6),3);
   let f=if s(6)==0{7}else if s(6)>=100{0}else{divpos(100-s(6),15).min(6)};
-  portrait(f)
+  // Le portrait sain est identique pour toute vie au-dessus de 100.
+  if s(1)==0||old<100||s(6)<100{portrait(f)}
  }
  if s(1)==0||s(25)!=s(7){w(25,s(7));number(27,s(7),2)}
  if s(1)==0||s(26)!=s(10){w(26,s(10));number(11,points(),6)}
@@ -1141,6 +1161,17 @@ extern "C"{fn fog(src:i32);}
  if s(143)>0x1420&&s(19)==2&&s(1)!=0&&s(98)==0&&s(6)!=0&&(key&79==4||key&79==8){w(142,if s(130)>=7{256}else{257})}
  draw_scene(true,false);
  w(140,lines());
+ if s(143)>0x1424&&s(19)>=3&&s(140)<157&&s(130)>=7&&since(h(0x100200),now)==1&&s(6)>0&&s(98)==0&&s(48)==0{
+  let dir=axes()&79;
+  if dir==4||dir==8{
+   let reach=s(21);let px=s(22);let py=s(23);
+   let z=h(HITS+256);let e=h(HITS+260);let f=h(HITS+262);
+   w(126,(s(4)+if dir==4{2}else{254})&255);
+   draw_scene(false,true);
+   w(126,s(4));w(21,reach);w(22,px);w(23,py);
+   put(HITS+256,z);put(HITS+260,e);put(HITS+262,f)
+  }
+ }
  // Démarrer les intersections avant la bascule. Les écritures ne
  // commenceront qu’après release_page, y compris sur le pas court.
  if s(19)>=3&&(s(139)!=1||s(140)<189&&!guard())&&s(140)<234&&since(h(0x100200),now)==0{
@@ -1177,9 +1208,13 @@ extern "C"{fn fog(src:i32);}
  }
  let x=s(124)>>8;let y=s(125)>>8;
  let dir=((s(126)+32)>>6)&3;
- let a=x-1+if dir==0{2}else if dir==2{-2}else{0};
- let b=y-1+if dir==1{2}else if dir==3{-2}else{0};
- let id=if a<1||a>60||b<1||b>60{0}else{(b<<6)+a};
+ // Les petites scènes gardent la réservation carrée de neuf cases.
+ // Pour un groupe dense, élargir le suivi dans la direction du tir.
+ let id=if s(143)<=0x1424{
+  let a=x-1+if dir==0{2}else if dir==2{-2}else{0};
+  let b=y-1+if dir==1{2}else if dir==3{-2}else{0};
+  if a<1||a>60||b<1||b>60{0}else{(b<<6)+a}
+ }else if x<7||x>56||y<7||y>56{0}else{16384+(dir<<12)+(y<<6)+x};
  if id!=s(135){w(130,0);w(133,0);w(135,id)}
  id
 }
@@ -1197,6 +1232,42 @@ extern "C"{fn fog(src:i32);}
  draw_scene(false,true);
  w(126,s(4));w(21,reach);w(22,px);w(23,py);w(92,0);
  put(HITS+256,z);put(HITS+260,e);put(HITS+262,f)
+}
+#[inline(never)] unsafe fn trace_wall(warm:bool,px:i32,py:i32,pose:i32,rays:i32){
+ let exact=s(93)==px&&s(94)==py&&s(95)==s(126);
+ if s(92)!=1||!exact{
+  let partial=if exact{s(92)}else{0};
+  let prime=if warm{s(126)&2}else{0};
+  // P41. Les marques occupent un bit par case. Toutes les cases
+  // touchées sont dans la liste. On peut effacer un octet entier.
+  if partial!=2{clear_seen()}
+  // En translation, la pose intermédiaire ne sera normalement
+  // plus visitée. Éviter la recherche et la copie des 512 octets.
+  let transient=s(120)!=0&&s(120)&67!=0;
+  let block=if transient{0}else{prepare_drops()};
+  if s(130)==0&&s(133)==0{w(137,0)}
+  if partial==2||transient||ir68_recall(pose,s(126))==0{
+   let tag=MAP+((block&4095)<<3)+7;
+   if block!=0{ir68_tag(tag)}
+   pet();if partial!=2{grid32(MAP,rays,HITS,SEEN,pose)}
+   if prime!=0{
+    if block!=0{ir68_untag(tag)}
+    w(92,2);w(93,px);w(94,py);w(95,s(126));return
+   }
+   if (warm&&s(142)!=256&&lines()>116)||late(120){if block!=0{ir68_untag(tag)}return}
+   grid32(MAP,rays+256,HITS+256,SEEN,pose);pet();
+   if block!=0{ir68_untag(tag)}
+   if block!=0&&h(SEEN)==128{
+    if warm&&s(142)!=256{return}
+    // Ne jamais évincer un objet du décor en cas de liste saturée.
+    clear_seen();w(135,0);w(130,0);w(133,0);
+    grid32(MAP,rays,HITS,SEEN,pose);
+    grid32(MAP,rays+256,HITS+256,SEEN,pose)
+   }else if !transient&&s(12)&67==0{ir68_store(pose,s(126))}
+  }
+  w(92,1);w(93,px);w(94,py);w(95,s(126));w(96,0);w(97,0)
+ }
+ if warm{w(92,0)}
 }
 #[inline(never)] unsafe fn draw_scene(playing:bool,warm:bool){
  // 124..126 = origine du rendu (0x100308..0x10030c).
@@ -1231,36 +1302,13 @@ extern "C"{fn fog(src:i32);}
  let rays=0x20000+(s(126)<<9);
  // Les intersections restent valables tant que ni la caméra ni la carte
  // n'ont changé. Les deux pages sont invalidées à chaque changement.
- if s(92)==0||s(93)!=px||s(94)!=py||s(95)!=s(126){
-  // P41. Les marques occupent un bit par case. Toutes les cases
-  // touchées sont dans la liste. On peut effacer un octet entier.
-  clear_seen();
-  // En translation, la pose intermédiaire ne sera normalement
-  // plus visitée. Éviter la recherche et la copie des 512 octets.
-  let transient=s(120)!=0&&s(120)&67!=0;
-  let block=if transient{0}else{prepare_drops()};
-  if s(130)==0&&s(133)==0{w(137,0)}
-  if transient||ir68_recall(pose,s(126))==0{
-   let tag=MAP+(block<<3)+7;
-   if block!=0{ir68_tag(tag)}
-   pet();grid32(MAP,rays,HITS,SEEN,pose);
-   if (warm&&s(142)!=256&&lines()>116)||late(120){if block!=0{ir68_untag(tag)}return}
-   grid32(MAP,rays+256,HITS+256,SEEN,pose);pet();
-   if block!=0{ir68_untag(tag)}
-   if block!=0&&h(SEEN)==128{
-    if warm&&s(142)!=256{return}
-    // Ne jamais évincer un objet du décor en cas de liste saturée.
-    clear_seen();w(135,0);w(130,0);w(133,0);
-    grid32(MAP,rays,HITS,SEEN,pose);
-    grid32(MAP,rays+256,HITS+256,SEEN,pose)
-   }else if !transient{ir68_store(pose,s(126))}
-  }
-  w(92,1);w(93,px);w(94,py);w(95,s(126));w(96,0);w(97,0)
- }
- if warm{return}
+ trace_wall(warm,px,py,pose,rays);
+ if warm||s(120)==255{return}
  // Les listes sont en RAM et ne touchent ni la VRAM ni le SCB3.
  // Utiliser les lignes libres pendant que la page principale attend le VBlank.
  w(132,0);
+ let ahead=playing&&s(127)==1&&s(143)<=0x1408&&s(12)&67==0;
+ if ahead{zones();ir68_candidates()}
  if s(127)!=0{
   if !playing&&s(127)==1{visible();w(132,1)}
   if !release_page(){return}
@@ -1275,13 +1323,13 @@ extern "C"{fn fog(src:i32);}
  let bank=if page==0{96}else{97};
  if s(bank)==0{
   let table=if s(48)==0{0x11800}else{0x4d000+((s(48)-1)<<9)};
-  if late(if s(19)==2&&s(143)<=0x1420&&(s(140)<195||s(140)>=241){164}else{154}){return}
+  if late(if s(19)==2&&s(143)<=0x1420&&(s(140)<195||s(140)<225&&s(12)&3!=0||s(140)>=241){164}else{154}){return}
   wall64(HITS,PAGE+44,0x19800,page+21,table);
   if s(48)==0{w(bank,1)}
  }
- if late(if s(19)==2&&s(143)<=0x1420&&(s(140)<195||s(140)>=241){225}else if s(34)>80&&s(132)==0{180}else{204}){return}
+ if late(if s(19)==2&&s(143)<=0x1420&&(s(140)<195||s(140)<225&&s(12)&3!=0||s(140)>=241){225}else if s(34)>80&&s(132)==0{180}else{204}){return}
  w(138,65535);
- if playing{zones()}if s(120)==0{ir68_candidates()}
+ if !ahead{if playing{zones()}if s(120)==0{ir68_candidates()}}
  if !playing{actor(page);if s(120)!=0{return}w(1,if s(1)==65535{2}else{s(1)+1});return}
  let key=s(12);
  if s(9)>0{w(9,s(9)-1)}

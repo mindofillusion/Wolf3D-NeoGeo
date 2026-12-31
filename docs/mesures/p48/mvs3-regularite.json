@@ -1,0 +1,273 @@
+{
+  "rom": "628f249d61a14f73f6d8bd3c27799542fd4aff692dafda22949c526cb7d4ecf6",
+  "p46": {
+    "pages_s": 35.707,
+    "pixels_s": 35.311,
+    "simulation_s": 23.652,
+    "intervalles": {
+      "1": 26218,
+      "2": 49952,
+      "3": 5
+    },
+    "min_59": 32,
+    "fenetres": 122316,
+    "sous_30": 0,
+    "combat_min_59": 32,
+    "combat_fenetres": 51599,
+    "pic_actifs": 18,
+    "retards": [
+      [
+        4,
+        68107,
+        3
+      ],
+      [
+        4,
+        68117,
+        3
+      ],
+      [
+        7,
+        120488,
+        3
+      ],
+      [
+        7,
+        120626,
+        3
+      ],
+      [
+        9,
+        138571,
+        3
+      ]
+    ]
+  },
+  "p48": {
+    "pages_s": 35.714,
+    "pixels_s": 35.319,
+    "simulation_s": 23.651,
+    "intervalles": {
+      "1": 26237,
+      "2": 49950
+    },
+    "min_59": 33,
+    "fenetres": 122313,
+    "sous_30": 0,
+    "combat_min_59": 33,
+    "combat_fenetres": 51594,
+    "pic_actifs": 18,
+    "retards": []
+  },
+  "comparaison": {
+    "page": {
+      "balayages_differents": 106403,
+      "suite_identique": false
+    },
+    "pixels": {
+      "balayages_differents": 473,
+      "suite_identique": false
+    },
+    "etage": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "mode": {
+      "balayages_differents": 3,
+      "suite_identique": true,
+      "decalage_max": 1
+    },
+    "pas": {
+      "balayages_differents": 21,
+      "suite_identique": true,
+      "decalage_max": 1
+    },
+    "score": {
+      "balayages_differents": 5,
+      "suite_identique": true,
+      "decalage_max": 1
+    },
+    "vies": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "reprises": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "effectif": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "actifs": {
+      "balayages_differents": 11,
+      "suite_identique": false
+    },
+    "eliminations": {
+      "balayages_differents": 5,
+      "suite_identique": true,
+      "decalage_max": 1
+    }
+  },
+  "passages": [
+    {
+      "index": 68107,
+      "avant": {
+        "pages": [
+          68104,
+          68107,
+          68109
+        ],
+        "pixels": [
+          68103,
+          68104,
+          68105,
+          68108,
+          68109
+        ]
+      },
+      "apres": {
+        "pages": [
+          68104,
+          68106,
+          68107,
+          68109
+        ],
+        "pixels": [
+          68103,
+          68104,
+          68105,
+          68107,
+          68108,
+          68109
+        ]
+      }
+    },
+    {
+      "index": 68117,
+      "avant": {
+        "pages": [
+          68114,
+          68117,
+          68119
+        ],
+        "pixels": [
+          68113,
+          68114,
+          68115,
+          68118,
+          68119
+        ]
+      },
+      "apres": {
+        "pages": [
+          68114,
+          68116,
+          68117,
+          68119
+        ],
+        "pixels": [
+          68113,
+          68114,
+          68115,
+          68117,
+          68118,
+          68119
+        ]
+      }
+    },
+    {
+      "index": 120488,
+      "avant": {
+        "pages": [
+          120485,
+          120488,
+          120490
+        ],
+        "pixels": [
+          120484,
+          120486,
+          120489
+        ]
+      },
+      "apres": {
+        "pages": [
+          120485,
+          120487,
+          120488,
+          120490
+        ],
+        "pixels": [
+          120484,
+          120486,
+          120488,
+          120489
+        ]
+      }
+    },
+    {
+      "index": 120626,
+      "avant": {
+        "pages": [
+          120623,
+          120626,
+          120628
+        ],
+        "pixels": [
+          120622,
+          120623,
+          120624,
+          120627,
+          120628
+        ]
+      },
+      "apres": {
+        "pages": [
+          120623,
+          120624,
+          120626,
+          120628
+        ],
+        "pixels": [
+          120622,
+          120623,
+          120624,
+          120625,
+          120627,
+          120628
+        ]
+      }
+    },
+    {
+      "index": 138571,
+      "avant": {
+        "pages": [
+          138567,
+          138568,
+          138571,
+          138572
+        ],
+        "pixels": [
+          138567,
+          138572,
+          138573
+        ]
+      },
+      "apres": {
+        "pages": [
+          138567,
+          138568,
+          138569,
+          138571,
+          138572
+        ],
+        "pixels": [
+          138567,
+          138570,
+          138572,
+          138573
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,26 @@
-# Wolf3D-NeoGeo P47 · Moteur
+# Wolf3D-NeoGeo P48 · Moteur
+
+## P48 · Bandes opaques et scènes à forte densité
+
+La sélection d’objets reste indépendante de la simulation et du tir. Un ennemi caché peut se déplacer, tirer et redevenir visible. Chaque page repart sans masque. Le nombre d’entrées de la liste de simulation pilote les chemins suivants, sans condition sur la carte, le numéro du balayage ou la difficulté.
+
+- Jusqu’à 16 entrées, la boucle directe conserve les écritures conjointes des tuiles et des attributs. Les deux boucles proviennent de la macro emit_bands dans [scan68.s](../src/scan68.s). Entre 5 et 16 entrées, les rayons suivent directement les arêtes. Les groupes plus petits ou plus nombreux utilisent la marque de case libre. Sur les petites listes, le calcul des candidats peut aussi commencer en attendant la bascule lors d’une rotation sur place. Ce découpage garde les commandes synchronisées sur les quatre parcours.
+- Au-delà de 16 entrées, l’émetteur évite de réécrire les attributs des 16 tuiles si la palette et le format du même emplacement sont inchangés. Il rétablit le pas VRAM à 1 après chaque transfert au pas de 2. Le test d’occultation s’applique uniquement à cette boucle.
+- Au-delà de 18 entrées, la zone de surveillance des dépôts passe de neuf cases à treize cases orientées si la caméra est assez loin du bord. Un dépôt extérieur invalide les banques. Pendant une rotation, une marge suffisante autorise le calcul anticipé des 32 premières intersections. La réutilisation exige une correspondance des coordonnées et de l’angle. Le rayon d’action est restauré après cet essai. Les vues restent calculées en temps réel.
+
+### Preuve de couverture avant écriture
+
+À la construction, [occlusion.py](../kit/outils/occlusion.py) examine les quatre plans de couleur des tuiles. Pour chaque variante admissible, il retient une suite de bandes de 16 colonnes opaques sur une demi-hauteur de 48, 64 ou 80 lignes de part et d’autre du centre. Le programme P stocke les triplets demi-hauteur, première bande, fin exclue à partir de 0xF6000. La banque C ne change pas.
+
+Dans [game.rs](../src/game.rs), un premier plan d’au moins 128 pixels, sans décalage vertical et entièrement dans le cadre, peut déposer un rectangle dans les six octets à partir de 0x100350. Ses huit bandes doivent avoir été acceptées. Deux lignes de garde sont soustraites de la demi-hauteur projetée. Les bornes X reproduisent l’arrondi de l’accumulateur Q8. Le moteur ne fusionne pas de rectangles disjoints.
+
+Une bande du plan normal plus petite que 128 pixels et sans recadrage peut être ignorée si elle tient en hauteur et si **les deux bords** sont inclus après projection. La réservation de la première bande reste acquise. Le curseur, la source et le cache avancent même pour une bande ignorée. Si une preuve manque, le moteur conserve la bande. La [sonde de référence](../tests/masquage.rs) traite séparément chaque pixel et chaque trou transparent sur l’hôte. Son coût ne pèse pas sur le 68000.
+
+Les fonctions Rust de [couverture](../ir68/ir68_3d/sprite_cover.rs) et de [masquage par ligne](../ir68/ir68_3d/sprite_mask.rs) sont reprises de [la bibliothèque IR68](https://github.com/mindofillusion/ir68/commit/289ac8e44ab4fad2ee6168a4216f54f117dbf8d2). Le zoom matériel et les tuiles effectivement livrées sont contrôlés par [zoom_masques.py](../tests/zoom_masques.py).
+
+### Autres économies
+
+La table de profondeur à 0x4B400 contient des décalages bornés. Le bit fort de l’octet 6 d’une case signale une face possible. Une modification de mur pose les marques requises et l’octet 7 reste réservé aux objets. Un rectangle libre par secteur est calculé dans les deux sens de circulation à partir de la carte. Si les deux extrémités d’une ligne de vue se trouvent dedans, le trajet est libre. Une poussée de mur désactive ce raccourci. Les portes et les autres trajets gardent le parcours détaillé. Les compteurs FIX utilisent le quotient et le reste d’une seule division par chiffre.
 
 ## P47 · Terminer les objets avant de présenter la vue
 

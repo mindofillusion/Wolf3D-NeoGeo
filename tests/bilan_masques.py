@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-result=dict(balayages=0,images=0,bandes_actives=0,bandes_peintes=0,bandes_masquees=0,
+result=dict(omises_rom=0,balayages=0,images=0,bandes_actives=0,bandes_peintes=0,bandes_masquees=0,
             groupes_peints=0,groupes_masques=0,images_avec_groupe_masque=0,
             intervalles_trois=0,avec_groupe_masque=0,avec_bande_masquee=0)
 for i in range(1,61):
@@ -12,6 +12,7 @@ for i in range(1,61):
     data=read('masques')
     assert i==key and len(pages)==len(data['crc'])==240
     assert data['crc']==read('controle')
+    result['omises_rom']+=data['omises']
     result['balayages']+=len(pages)
     changes=[k for k in range(1,len(pages)) if pages[k]!=pages[k-1]]
     assert [r[0] for r in data['frames']]==[k for k in changes if k>=4]
@@ -29,5 +30,6 @@ for i in range(1,61):
         if k in late:
             result['avec_groupe_masque']+=g>h
             result['avec_bande_masquee']+=b>v
+assert result["omises_rom"] > 0 and result["intervalles_trois"] == 0
 print(result)
 Path('masquage.json').write_text(json.dumps(result,indent=2)+'\n')

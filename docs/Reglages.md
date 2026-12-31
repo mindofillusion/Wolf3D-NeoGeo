@@ -1,4 +1,4 @@
-# Wolf3D-NeoGeo P47 · Réglages de la borne
+# Wolf3D-NeoGeo P48 · Réglages de la borne
 
 Pour la version de salon, consulter le [guide AES](Salon.md).
 
@@ -63,7 +63,7 @@ Pour retrouver les réglages de la publication, choisir **3 VIES**, **BRING 'EM 
 
 - À l’accueil, **Start**, une pièce ou **A** lance une partie avec le nombre de vies choisi.
 - Pendant la partie, chaque nouvel appui sur **Start** ou chaque impulsion du monnayeur ajoute le nombre de vies choisi, dans la limite de **99**. Garder Start enfoncé ne répète pas l’opération. Si Start et la pièce sont détectés sur la même image, un seul crédit est ajouté.
-- La P47 convertit directement les crédits en vies. Elle ne propose ni réserve de crédits séparée ni tarif configurable en pièces. Les paramètres de prix de **CABINET SETTING** ne modifient pas cette règle.
+- La P48 convertit directement les crédits en vies. Elle ne propose ni réserve de crédits séparée ni tarif configurable en pièces. Les paramètres de prix de **CABINET SETTING** ne modifient pas cette règle.
 - S’il reste au moins une vie après la mort, le joueur repart à l’entrée de l’étage. Une fois les vies épuisées, attendre **Continue ?**, relâcher **Start** puis appuyer de nouveau, ou insérer une pièce dans les **10 secondes**. Le joueur se relève sur place avec le nombre de vies choisi. La rotation est possible pendant la remontée. La protection de cinq secondes commence une fois debout.
 
 ## 4. Personnalisation facultative avec le kit
@@ -75,13 +75,13 @@ Depuis le dossier qui contient `importer.py`, après installation des dépendanc
 **Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P47-Difficile --vies 5 --difficulte difficile --son-demo sans
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P48-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 **Linux ou macOS avec l’environnement Python activé**
 
 ```bash
-python3 importer.py "/chemin/wolf3dsw.zip" --sortie P47-Difficile --vies 5 --difficulte difficile --son-demo sans
+python3 importer.py "/chemin/wolf3dsw.zip" --sortie P48-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 | Option | Valeurs acceptées | Valeur si omise |
@@ -90,8 +90,8 @@ python3 importer.py "/chemin/wolf3dsw.zip" --sortie P47-Difficile --vies 5 --dif
 | `--difficulte` | `tres-facile`, `facile`, `normale`, `difficile` | `normale` |
 | `--son-demo` | `avec`, `sans` | `avec` |
 
-Ouvrir `P47-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la P47 distribuée.
+Ouvrir `P48-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la P48 distribuée.
 
 ## Références
 
-[Manuel MVS de SNK, réglages de la borne](https://markfixesstuff.com/wp-content/uploads/2026/11/SNK-Neo-Geo-MVS-MV-1A-Service-Manual.pdf#page=7) · [Interface Jolly Good](https://gitlab.com/jgemu/jgrf/-/blob/master/README) · [Paramètres de Geolith](https://gitlab.com/jgemu/geolith/-/blob/master/jg.c) · [Geolith dans RetroArch](https://docs.libretro.com/library/geolith/) · [Réglages MVS de la P47](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/softdip.inc) · [Lecture des crédits](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/protection.inc)
+[Manuel MVS de SNK, réglages de la borne](https://markfixesstuff.com/wp-content/uploads/2026/11/SNK-Neo-Geo-MVS-MV-1A-Service-Manual.pdf#page=7) · [Interface Jolly Good](https://gitlab.com/jgemu/jgrf/-/blob/master/README) · [Paramètres de Geolith](https://gitlab.com/jgemu/geolith/-/blob/master/jg.c) · [Geolith dans RetroArch](https://docs.libretro.com/library/geolith/) · [Réglages MVS de la P48](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/softdip.inc) · [Lecture des crédits](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/protection.inc)

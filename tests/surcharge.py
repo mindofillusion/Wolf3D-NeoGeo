@@ -1,8 +1,8 @@
-"""Scène de surcharge artificielle P47. BIOS en difficulté maximale."""
+"""Scène de surcharge artificielle P48. BIOS en difficulté maximale."""
 from geolith import state, c, w, d, run as go, level, aes
 import struct,sys,json
 from pathlib import Path
-assert not aes and level==3 and sys.argv[4:] in ([],["--masques"],["--couper"]) and len(sys.argv)>=4
+assert not aes and level==3 and sys.argv[4:] in ([],["--masques"],["--couper"],["--pixels"]) and len(sys.argv)>=4
 seed=int(sys.argv[3])
 def read(a,n):
  return struct.unpack('>'+str(n)+'H',c.string_at(w-528+a,n*2))
@@ -40,7 +40,8 @@ for i in range(count,109):
  a=0xc200+32*i
  if read(a+26,1)[0]==r[j]:write(a+8,0)
  else:setram(0xb200+read(a+16,1)[0],bytes([1]))
-audit=__import__("masquage").start("--couper" in sys.argv) if len(sys.argv)>4 else None
+pixels = [] if "--pixels" in sys.argv else None
+audit=__import__("masquage").start("--couper" in sys.argv) if len(sys.argv)>4 and pixels is None else None
 pages=[]
 for i in range(240):
  sw(6,999)
@@ -48,7 +49,16 @@ for i in range(240):
  q=state()
  assert q[39]==0 and q[36]==3
  pages.append(read(1024,1)[0])
+ if pixels is not None:
+  import zlib
+  frame=bytearray(c.string_at(addr+16*320*4,320*224*4))
+  crc=zlib.crc32(frame)
+  # Enveloppe de contrôle de l’arme FIX, marge verticale comprise.
+  for y in range(48,184):
+   start=(320*y+96)*4
+   frame[start:start+512]=bytes(512)
+  pixels.append([crc,zlib.crc32(frame)])
  if audit:audit[0](i,pages[-1],addr)
 assert not d.errors25() and not d.overflow25()
 if audit:audit[1](seed,pages)
-print(json.dumps([seed,pages],separators=(',',':')))
+print(json.dumps([seed,pages] if pixels is None else [seed,pages,pixels],separators=(',',':')))

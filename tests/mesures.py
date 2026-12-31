@@ -1,4 +1,4 @@
-"""Recalcul hors émulateur des intervalles de présentation P47, depuis les traces."""
+"""Recalcul hors émulateur des intervalles de présentation P48, depuis les traces."""
 from collections import Counter,deque
 from pathlib import Path
 import struct,json,hashlib,sys
@@ -72,6 +72,7 @@ def surcharge():
   gaps.update(b-a for a,b in zip(changes,changes[1:]))
   total+=len(changes)
   windows.extend(sum(diffs[i:i+59]) for i in range(len(diffs)-58))
+ assert set(gaps) == {1,2} and len(windows) == 10860 and min(windows) >= 35, gaps
  return dict(essais=60,pages_s=round(59.185*total/(60*239),3),intervalles=dict(sorted(gaps.items())),
              min_59=min(windows),fenetres=len(windows),sous_30=sum(i<30 for i in windows))
 

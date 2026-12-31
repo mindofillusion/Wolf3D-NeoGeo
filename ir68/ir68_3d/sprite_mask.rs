@@ -71,3 +71,44 @@ mod tests {
         }
     }
 }
+
+/// Intervalle de bandes adjacentes, extrémité droite exclue.
+/// Chaque bande comporte 16 colonnes et 256 lignes avant réduction.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OpaqueRun {
+    pub first: u8,
+    pub end: u8,
+    pub radius: u8,
+}
+
+/// Préparation sur hôte pour huit bandes. Un trou exclut toute la bande
+/// de la tranche considérée. La préférence pour une marge verticale de
+/// 20 lignes n'intervient que dans le classement des rectangles valides.
+pub fn opaque_run(mut row: impl FnMut(u8, u8) -> u16) -> OpaqueRun {
+    let mut best = (0u16, 0, 0, 0);
+    for radius in [48u8, 64, 80] {
+        let mut start = 0;
+        for i in 0..8 {
+            if (128 - radius..128 + radius).all(|y| row(i, y) == u16::MAX) {
+                let score = u16::from(i + 1 - start) * u16::from(radius - 20);
+                best = best.max((score, radius, start, i + 1));
+            } else {
+                start = i + 1;
+            }
+        }
+    }
+    OpaqueRun { first: best.2, end: best.3, radius: best.1 }
+}
+
+#[cfg(test)]
+mod certificate_tests {
+    use super::*;
+    #[test]
+    fn holes_split_or_shrink() {
+        assert_eq!(opaque_run(|_, _| 0), OpaqueRun::default());
+        let r = opaque_run(|i, y| if i == 2 && y == 127 { 0xfffe } else { 0xffff });
+        assert_eq!((r.first, r.end, r.radius), (3, 8, 80));
+        let r = opaque_run(|_, y| if y == 50 { 0x7fff } else { 0xffff });
+        assert_eq!(r.radius, 64);
+    }
+}

@@ -564,6 +564,8 @@ m1,v1=banks(source,r,Path('mute.bin').read_bytes())
 meta_report=json.loads(Path('graphismes.json').read_text())
 meta_report['ym2610']=json.loads(Path('fm.json').read_text())
 Path('graphismes.json').write_text(json.dumps(meta_report,indent=2))
+from occlusion import prepare
+prepare(p,expanded)
 parts=[p,Path('s.bin').read_bytes(),m1,v1,b'',expanded]
 h=bytearray(4096)
 struct.pack_into('<4s10I',h,0,b'NEO\1',*map(len,parts),2026,1,0,0x729)

@@ -1,4 +1,4 @@
-"""Contrôle P47 sur les traces intégrales de Geolith. Aucune ROM requise."""
+"""Contrôle P48 sur les traces intégrales de Geolith. Aucune ROM requise."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -39,21 +39,34 @@ def control(name, targets):
         count = sum(x[j] != y[j] for x,y in zip(a,b))
         same = changes(a,j) == changes(b,j)
         differences[key] = dict(balayages_differents=count, suite_identique=same)
-        if j in (2,3,4,5,6,7,8,10):
-            assert same, (name,key)
-        if j in (2,3,5,6,7,8,9,10):
+        if j in (2,6,7,8):
             assert not count, (name,key,count)
+        if j in (3,4,5,10):
+            # La RAM est lue en milieu de balayage, parfois avant la mise
+            # à jour du compteur. Toute transition doit rester à ±1.
+            assert same, (name,key)
+            def dates(rows):
+                return [i for i in range(1,len(rows)) if rows[i][j]!=rows[i-1][j]]
+            shift = max((abs(x-y) for x,y in zip(dates(a), dates(b))), default=0)
+            assert shift <= 1, (name,key,shift)
+            differences[key]["decalage_max"] = shift
+        if j == 9:
+            # La sonde parcourt les acteurs pendant les mises à jour de la RAM.
+            # Un seul acteur de différence sur un seul relevé consécutif.
+            assert all(abs(x[j]-y[j]) <= 1 for x,y in zip(a,b))
+            assert not any(a[i][j]!=b[i][j] and a[i-1][j]!=b[i-1][j]
+                           for i in range(1,len(b)))
     def around(rows, i):
         # Inclure un balayage supplémentaire pour le début du scanout.
         return dict(pages=[k for k in range(i-4,i+3) if rows[k][0]!=rows[k-1][0]],
                     pixels=[k for k in range(i-4,i+3) if rows[k][1]!=rows[k-1][1]])
     for i in targets:
         assert len(around(b,i)["pixels"]) > len(around(a,i)["pixels"]), (name,i)
-    return dict(rom=rom, p46=before,p47=after,comparaison=differences,
+    return dict(rom=rom, p46=before,p48=after,comparaison=differences,
                 passages=[dict(index=i,avant=around(a,i),apres=around(b,i)) for i in targets])
 
 if __name__ == "__main__":
     for name,targets in (("mvs2",[61298,62923,97116]),("mvs3",[68107,68117,120488,120626,138571])):
         info=control(name,targets)
-        print(name,info["p47"]["intervalles"],info["p47"]["min_59"])
+        print(name,info["p48"]["intervalles"],info["p48"]["min_59"])
         Path(name+"-regularite.json").write_text(json.dumps(info,indent=2)+"\n")

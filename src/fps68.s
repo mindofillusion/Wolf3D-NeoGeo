@@ -334,7 +334,22 @@ marked:
     move.w 6(a1),d7
     rts
 cast0:
-
+    ifnd DIRECT
+    tst.w 6(a4)
+    bne.s slow0
+    cmp.w d1,d0
+    bhi.s freeY0
+    add.w d2,d0
+    addq.l #8,a4
+    dbra d5,cast0
+    bra.w miss
+freeY0:
+    add.w d7,d1
+    lea 512(a4),a4
+    dbra d5,cast0
+    bra.w miss
+slow0:
+    endc
     tst.b 7(a4)
     bne.s seen0
 choose0:
@@ -361,7 +376,22 @@ xhit0:
 yhit0:
     bra.w ywall
 cast1:
-
+    ifnd DIRECT
+    tst.w 6(a4)
+    bne.s slow1
+    cmp.w d1,d0
+    bhi.s freeY1
+    add.w d2,d0
+    addq.l #8,a4
+    dbra d5,cast1
+    bra.w miss
+freeY1:
+    add.w d7,d1
+    lea -512(a4),a4
+    dbra d5,cast1
+    bra.w miss
+slow1:
+    endc
     tst.b 7(a4)
     bne.s seen1
 choose1:
@@ -388,7 +418,22 @@ xhit1:
 yhit1:
     bra.w ywall
 cast2:
-
+    ifnd DIRECT
+    tst.w 6(a4)
+    bne.s slow2
+    cmp.w d1,d0
+    bhi.s freeY2
+    add.w d2,d0
+    subq.l #8,a4
+    dbra d5,cast2
+    bra.w miss
+freeY2:
+    add.w d7,d1
+    lea 512(a4),a4
+    dbra d5,cast2
+    bra.w miss
+slow2:
+    endc
     tst.b 7(a4)
     bne.s seen2
 choose2:
@@ -415,7 +460,22 @@ xhit2:
 yhit2:
     bra.w ywall
 cast3:
-
+    ifnd DIRECT
+    tst.w 6(a4)
+    bne.s slow3
+    cmp.w d1,d0
+    bhi.s freeY3
+    add.w d2,d0
+    subq.l #8,a4
+    dbra d5,cast3
+    bra.w miss
+freeY3:
+    add.w d7,d1
+    lea -512(a4),a4
+    dbra d5,cast3
+    bra.w miss
+slow3:
+    endc
     tst.b 7(a4)
     bne.s seen3
 choose3:

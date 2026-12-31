@@ -1,4 +1,4 @@
-# Wolf3D-NeoGeo P47 · Importateur local Neo Geo AES et MVS
+# Wolf3D-NeoGeo P48 · Importateur local Neo Geo AES et MVS
 
 Cet outil assemble les dix cartes de l'épisode WL1. Le moteur Rust compilé par IR68 et le pilote Z80 sont fournis. Le kit ne contient ni BIOS, ni ROM jouable, ni données du jeu DOS.
  
@@ -8,11 +8,11 @@ Pour une borne, **--systeme mvs** est le choix par défaut. Le libellé MVS est 
 
 ## Reconstruire avec une cartouche existante
 
-Depuis le dossier du kit extrait, utiliser Python 3.11 ou ultérieur et une AES P47, P46 ou P45 pour une AES, ou une MVS P47, P46, P45, P44 ou R32 avec les réglages par défaut pour une MVS. La reconstruction détecte automatiquement le système et le conserve.
+Depuis le dossier du kit extrait, utiliser Python 3.11 ou ultérieur et une AES P48, P47, P46 ou P45 pour une AES, ou une MVS P48, P47, P46, P45, P44 ou R32 avec les réglages par défaut pour une MVS. La reconstruction détecte automatiquement le système et le conserve.
 
-    python reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P47.neo
+    python reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P48.neo
 
-Le script assemble le démarrage, le programme 68000 et le pilote Z80 avec les ressources déjà converties, puis vérifie la cartouche entière. Il accepte également la R32 de référence et y ajoute les tables d’intersections. La banque graphique R31 est différente. Pour passer de R31 à P47, réimporter les données WL1 ou partir de la [cartouche P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44). Choisir un fichier de destination qui n’existe pas encore.
+Le script assemble le démarrage, le programme 68000 et le pilote Z80 avec les ressources déjà converties, puis vérifie la cartouche entière. Il accepte également la R32 de référence et y ajoute les tables d’intersections. La banque graphique R31 est différente. Pour passer de R31 à P48, réimporter les données WL1 ou partir de la [cartouche P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/tag/p44). Choisir un fichier de destination qui n’existe pas encore.
 
 ## Construire
 
@@ -46,7 +46,7 @@ Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouv
 
 La valeur `normale` du kit sélectionne **Bring 'em on!**. Les trois autres options sont `tres-facile`, `facile` et `difficile` (maximum). Une mémoire MVS déjà initialisée peut conserver un ancien indice. Après mise à jour, vérifier le choix dans le BIOS.
 
-Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P47 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
+Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P48 lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
 
 [Guide détaillé des réglages, du Continue et de l’importateur](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Reglages.md)
 
@@ -57,13 +57,13 @@ Depuis le dossier qui contient `importer.py`, après installation des dépendanc
 **Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P47-Difficile --vies 5 --difficulte difficile --son-demo sans
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P48-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 **Linux ou macOS avec l’environnement Python activé**
 
 ```bash
-python3 importer.py "/chemin/wolf3dsw.zip" --sortie P47-Difficile --vies 5 --difficulte difficile --son-demo sans
+python3 importer.py "/chemin/wolf3dsw.zip" --sortie P48-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 | Option | Valeurs acceptées | Valeur si omise |
@@ -72,7 +72,7 @@ python3 importer.py "/chemin/wolf3dsw.zip" --sortie P47-Difficile --vies 5 --dif
 | `--difficulte` | `tres-facile`, `facile`, `normale`, `difficile` | `normale` |
 | `--son-demo` | `avec`, `sans` | `avec` |
 
-Ouvrir `P47-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la R31 distribuée.
+Ouvrir `P48-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la R31 distribuée.
 
 ## Jouer
 
@@ -109,7 +109,7 @@ Le convertisseur contrôle les noms des onze pistes WL1 puis produit quinze affe
 
 ## Timbres et percussions R24
 
-Pour une installation R23 existante, réinstaller les dépendances du kit P47. PyOPL 2.0 sert uniquement à la construction. Le convertisseur reconnaît l’instrument de percussion dans les événements fournis, synthétise ses frappes isolées et les encode en ADPCM-B dans l’espace libre de V1. La cartouche les déclenche au tempo du Z80 avec leur dynamique d’origine. Les six canaux ADPCM-A restent disponibles pour les effets. Le rapport ym2610 indique les nombres de frappes et de variantes par piste.
+Pour une installation R23 existante, réinstaller les dépendances du kit P48. PyOPL 2.0 sert uniquement à la construction. Le convertisseur reconnaît l’instrument de percussion dans les événements fournis, synthétise ses frappes isolées et les encode en ADPCM-B dans l’espace libre de V1. La cartouche les déclenche au tempo du Z80 avec leur dynamique d’origine. Les six canaux ADPCM-A restent disponibles pour les effets. Le rapport ym2610 indique les nombres de frappes et de variantes par piste.
 
 ## R27 · Contact et gros plans
 

@@ -1,14 +1,14 @@
 # Wolf3D-NeoGeo
 
-**Wolf3D-NeoGeo P47 pour AES et MVS** · Les dix cartes de l’épisode shareware sont jouables, étage secret compris. Le moteur calcule la vue pendant la partie. Il tourne sur le 68000 avec du code Rust `no_std` compilé par [IR68](https://github.com/mindofillusion/ir68), de l’assembleur et un pilote Z80 pour le YM2610.
+**Wolf3D-NeoGeo P48 pour AES et MVS** · Les dix cartes de l’épisode shareware sont jouables, étage secret compris. Le moteur calcule la vue pendant la partie. Il tourne sur le 68000 avec du code Rust `no_std` compilé par [IR68](https://github.com/mindofillusion/ir68), de l’assembleur et un pilote Z80 pour le YM2610.
 
-## P47 · Jouer ou reconstruire
+## P48 · Jouer ou reconstruire
 
-Dans le pack extrait, choisir **Wolf3D-NeoGeo-P47-AES.neo** pour le salon ou **Wolf3D-NeoGeo-P47-MVS.neo** pour la borne. Pour mettre à jour une P46 avec le kit, suivre le [guide de compilation](docs/Compilation.md).
+Dans le pack extrait, choisir **Wolf3D-NeoGeo-P48-AES.neo** pour le salon ou **Wolf3D-NeoGeo-P48-MVS.neo** pour la borne. Pour mettre à jour une P46 ou une P47 avec le kit, suivre le [guide de compilation](docs/Compilation.md).
 
-La P47 termine davantage de vues intermédiaires quand les derniers objets arrivent en fin de balayage. En difficulté maximale, les cinq attentes de trois balayages ont disparu du parcours complet. Chaque passage gagne une nouvelle image. Voir le [bilan et les limites](docs/Validation.md).
+Sur 60 scènes de surcharge à 32 ennemis, la P48 passe de 111 à **zéro intervalle de trois balayages**. Le minimum passe de 32 à 35 présentations sur 59 balayages. Les contrôles portent aussi sur quatre parcours complets dans Geolith. Voir les [résultats et les limites](docs/Validation.md) et le [fonctionnement du masquage](docs/Moteur.md).
 
-### Téléchargements de la version précédente P46
+### Téléchargements de la dernière version publiée P46
 
 [**ROM AES · Salon**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-AES.neo) · [**ROM MVS · Arcade**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-MVS.neo) · [**Pack complet**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46.zip)
 
@@ -45,7 +45,7 @@ Le BIOS MVS propose les quatre choix de la version de salon. Le réglage initial
 
 ![Réglages MVS dans le BIOS](docs/images/softdip-mvs.png)
 
-Sur la campagne MVS en difficulté maximale dans Geolith, la P47 atteint 35,710 présentations/s et 35,314 changements de pixels/s en moyenne. Le minimum est de 33 présentations sur 59 balayages. Les deux éditions conservent 64 Mio de graphismes.
+Sur la campagne MVS en difficulté maximale dans Geolith, la P48 atteint 35,714 présentations/s et 35,319 changements de pixels/s en moyenne. Le minimum est de 33 présentations sur 59 balayages. Les deux éditions conservent 64 Mio de graphismes.
 
 [Résultats de campagne en difficulté normale et maximale](docs/Validation.md) · [Mesures audio de la P45](docs/Audio-P45.md)
 
@@ -63,7 +63,7 @@ Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouv
 | `DIFFICULTE` | TRES FACILE, FACILE, BRING 'EM ON ou DIFFICILE | BRING 'EM ON |
 | `SON DEMO` | AVEC ou SANS | AVEC |
 
-Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P47 MVS lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
+Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P48 MVS lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
 
 [Guide détaillé des réglages, du Continue et de l’importateur](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Reglages.md)
 
@@ -84,7 +84,7 @@ La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith M
 ## Construire et étudier le projet
 
 - [Fonctionnement du moteur et changements depuis la R31](docs/Moteur.md) · [Relevés de cadence](docs/Validation.md).
-- Le kit P47 inclus dans le pack utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
+- Le kit P48 inclus dans le pack utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
 - Le [guide de compilation](docs/Compilation.md) explique comment reconstruire le moteur depuis les sources, puis fabriquer une cartouche.
 - [Simulation et rendu](src/game.rs) · [Traversée de la grille](src/fps68.s) · [Projection des murs](src/wall68.s) · [Sprites](src/scan68.s) · [Audio Z80](src/ym2610.asm) · [Importateur](kit/importer.py).
 - Le dossier [ir68](ir68/) contient les composants utilisés pour cette révision. Le [dépôt IR68](https://github.com/mindofillusion/ir68) suit l’évolution du compilateur et des bibliothèques.

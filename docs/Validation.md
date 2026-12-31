@@ -1,20 +1,20 @@
-# Wolf3D-NeoGeo P47 · Validation dans Geolith
+# Wolf3D-NeoGeo P48 · Validation dans Geolith
 
 ## Campagnes MVS
 
 Le pilote automatique a parcouru les dix cartes, y compris le passage par l’étage secret. Chaque parcours a ensuite été rejoué par les seules commandes de manette sur la ROM MVS de publication. Le parcours normal utilise le réglage de démarrage. Pour le maximum, le banc choisit DIFFICILE dans le menu réel du BIOS avant de lancer le jeu. Aucun état de partie n’est injecté dans ces campagnes.
 
-| Rejeu | [Bring 'em on!](mesures/p47/mvs2-mesures.json) | [I am Death incarnate!](mesures/p47/mvs3-mesures.json) |
+| Rejeu | [Bring 'em on!](mesures/p48/mvs2-mesures.json) | [I am Death incarnate!](mesures/p48/mvs3-mesures.json) |
 | --- | ---: | ---: |
 | Balayages enregistrés après le titre | 98 294 | 139 376 |
 | Score final | 42 400 | 65 300 |
 | Continue utilisés | 11 | 19 |
-| Présentations par seconde en jeu | 35,804 | 35,710 |
-| Changements de pixels par seconde | 35,106 | 35,314 |
-| Pas de simulation par seconde | 23,654 | 23,652 |
+| Présentations par seconde en jeu | 35,805 | 35,714 |
+| Changements de pixels par seconde | 35,107 | 35,319 |
+| Pas de simulation par seconde | 23,652 | 23,651 |
 | Minimum de présentations sur 59 balayages | 33 | 33 |
 | Minimum sur 59 balayages en combat | 35 | 33 |
-| Fenêtres sous 30 présentations | 0 sur 88 525 | 0 sur 122 316 |
+| Fenêtres sous 30 présentations | 0 sur 88 520 | 0 sur 122 313 |
 | Intervalles de trois balayages | 0 | 0 |
 | Pic d’adversaires actifs | 14 | 18 |
 
@@ -22,23 +22,32 @@ Les itinéraires et les combats diffèrent entre les deux difficultés. Les chif
 
 ### Comparaison avec la P46
 
-Les commandes sont identiques, SHA-256 vérifié. À difficulté maximale, le minimum sur 59 balayages passe de 32 à 33, la moyenne de 35,707 à 35,710. Le bénéfice se concentre sur les attentes les plus longues, ramenées de 50,69 à 33,79 ms au maximum entre deux présentations dans ces parcours.
+Les séquences de manette sont identiques, empreintes SHA-256 vérifiées. Les [trois attentes en normal](mesures/p48/mvs2-regularite.json) et les [cinq en difficulté maximale](mesures/p48/mvs3-regularite.json) corrigées dans la P47 restent absentes. Le contrôle vérifie une image différente supplémentaire dans chaque passage. La durée maximale observée entre deux présentations en jeu reste de 33,79 ms.
 
-- [Maximum](mesures/p47/mvs3-regularite.json) — Les cinq attentes de la P46 finissaient aux balayages 68 107 et 68 117 de l’étage 4, 120 488 et 120 626 de l’étage 7, puis 138 571 de l’étage 9. Dans chaque passage, le CRC vidéo change une fois de plus. Seuls neuf balayages sur 139 376 diffèrent en pixels. Quatre échantillons du compteur de pas changent de date, sa suite de valeurs est identique.
-- [Normal](mesures/p47/mvs2-regularite.json) — Les trois attentes aux indices 61 298, 62 923 et 97 116 disparaissent également. Seuls huit balayages diffèrent en pixels.
-- Sur les deux parcours, les étages, modes, scores, vies, reprises, effectifs, nombres d’actifs et éliminations correspondent à chaque balayage. Un changement de page peut présenter une image identique, notamment à l’arrêt. Cette mesure ne garantit donc pas 30 contenus différents par seconde dans toutes les situations.
+Les étages, les vies, les reprises et les effectifs concordent à chaque balayage. Les transitions de mode, les pas de simulation, les scores et les éliminations suivent la même suite de valeurs à un balayage près. Le nombre d’actifs lu pendant la mise à jour diffère d’une unité sur cinq relevés isolés en normal et onze au maximum. Les CRC vidéo changent sur 346 et 473 relevés par rapport à la P46. Les relevés incluent les écritures en cours de balayage. Une présentation peut répéter les mêmes pixels, notamment à l’arrêt.
 
 ## Essais artificiels de surcharge
 
-Le [test de surcharge](../tests/surcharge.py) installe 32 adversaires dans une zone libre de l’étage 5 et restaure la santé du joueur à chaque balayage. Les 60 graines produisent 240 balayages chacune en difficulté maximale. Sur les 10 860 fenêtres, le minimum est de **32 présentations**. La moyenne atteint **35,201 présentations/s**. Le [relevé](mesures/p47/charge-mesures.json) compte 111 intervalles de trois balayages, comme lors du précédent test de surcharge.
+Le [banc](../tests/surcharge.py) installe 32 ennemis dans une salle de l’étage 5 et restaure la santé du joueur à chaque balayage. Le joueur tourne et tire à partir de la quarantième itération. Les 60 graines produisent chacune 240 balayages en difficulté maximale. Les 10 860 fenêtres glissantes sont intégralement prises en compte.
 
-### Quels sprites peut-on omettre ?
+| Mesure | [P47](mesures/p47/charge-mesures.json) | [P48](mesures/p48/charge-mesures.json) |
+| --- | ---: | ---: |
+| Intervalles de 3 balayages | 111 | 0 |
+| Intervalles de 2 balayages | 5 589 | 5 700 |
+| Intervalles de 1 balayage | 2 769 | 2 880 |
+| Présentations par seconde | 35,201 | 35,660 |
+| Minimum sur 59 balayages | 32 | 35 |
+| Fenêtres sous 30 présentations | 0 | 0 |
 
-Une [sonde Rust](../tests/masquage.rs) applique la table de zoom, le retournement et la transparence des tuiles C. Elle parcourt les 64 bandes d’objets dans l’ordre inverse des priorités matérielles. Le [masque de ligne IR68](../ir68/ir68_3d/sprite_mask.rs) conserve 320 bits. Un seul pixel encore visible suffit à garder la bande. La sonde réunit les bandes par appel à ir68_emit. Un objet composite peut produire plusieurs groupes.
+Ce banc mesure la régularité des bascules. Il ne garantit pas un minimum de 30 images différentes par seconde dans toutes les parties possibles.
 
-Sur les 8 457 changements de page analysés à partir du balayage 4 de chaque essai, 28 403 des 334 552 bandes avec au moins un pixel à l’écran sont entièrement derrière d’autres objets. Cela concerne 4 327 groupes entiers sur 77 933. Sur les 111 présentations qui terminent une attente de trois balayages, 83 contiennent au moins une bande cachée et 27 au moins un groupe entier caché. Ces valeurs concernent la page finalement présentée. Elles ne mesurent pas la vue intermédiaire abandonnée. [Relevé](mesures/p47/masquage.json)
+### Ce que rapporte le masquage
 
-La seconde passe désactive dans Geolith les bandes masquées en mettant leur SCB3 à zéro après la bascule. Les 14 400 CRC32 sont identiques. Une contre-épreuve sur la graine 1 qui coupe les bandes visibles déclenche une différence dès le balayage 5. Cette expérience externe intervient après les écritures VRAM. La ROM conserve le rendu validé. Pour en tirer un gain sur 68000, il faudrait obtenir la couverture avant réservation des bandes à un coût inférieur aux transferts économisés. Le test doit respecter les trous des sprites, la priorité et les réservations déjà confirmées. Un rectangle englobant seul ferait disparaître des objets.
+La ROM évite 872 écritures de bandes sur les 60 essais, y compris les préparations de pages. Un [témoin sans omission de bandes](mesures/p48/temoin.json) conserve exactement les mêmes 14 400 états de page, donc lui aussi zéro intervalle long. Le gain de cadence provient des autres optimisations combinées du [moteur](Moteur.md). Il serait incorrect d’attribuer les 111 corrections au seul masquage.
+
+Avec toutes les couches, 48 CRC vidéo diffèrent entre les deux parcours du témoin. Les différences sont confinées à la zone de l’arme sur le plan FIX. En rendant uniquement cette couche transparente dans les deux copies de test, les 14 400 CRC de la scène concordent. Les deux ROM de jeu conservent la couche FIX.
+
+La [sonde Rust](../tests/masquage.rs) traite ensuite les bandes restantes. Elle reproduit le zoom, le retournement et la transparence des tuiles C, en parcourant les 64 bandes dans l’ordre inverse des priorités. Le [masque par ligne](../ir68/ir68_3d/sprite_mask.rs) conserve 320 bits. Un seul pixel encore visible suffit pour garder une bande. Sur 8 520 images publiées après amorçage, [27 673 bandes sur 336 402 peintes](mesures/p48/masquage.json) étaient encore entièrement masquées. La sonde a pu les retirer après écriture sans changer un seul des 14 400 CRC complets. Ces omissions supplémentaires sont expérimentales et ne sont pas comptées dans les économies du 68000.
 
 ## Méthode de mesure
 
@@ -48,15 +57,15 @@ Le [rejeu](../tests/parcours.py) enregistre 24 octets par balayage au format big
 
 ## Réglages, crédits et console
 
-Le [test des Soft DIP](../tests/softdip.py) vérifie le démarrage sans intervention, les quatre choix du BIOS, puis le cumul du maximum avec cinq vies et le son de démonstration coupé. Les effectifs du premier étage sont respectivement de 11, 11, 20 et 37. [Résultats](mesures/p47/softdip.txt)
+Le [test des Soft DIP](../tests/softdip.py) vérifie le démarrage sans intervention, les quatre choix du BIOS, puis le cumul du maximum avec cinq vies et le son de démonstration coupé. Les effectifs du premier étage sont respectivement de 11, 11, 20 et 37. [Résultats](mesures/p48/softdip.txt)
 
-Le [test des crédits](../tests/credits.py) vérifie les quatre difficultés sur chaque machine. Il force deux décès par écriture des vies ou de la santé. Trois vies au départ, six après un crédit, plafond de 99, retour à l’entrée après une mort ordinaire, puis Continue sur place, rotation et 296 balayages de protection une fois debout. [Huit essais](mesures/p47/credits.txt)
+Le [test des crédits](../tests/credits.py) vérifie les quatre difficultés sur chaque machine. Il force deux décès par écriture des vies ou de la santé. Trois vies au départ, six après un crédit, plafond de 99, retour à l’entrée après une mort ordinaire, puis Continue sur place, rotation et 296 balayages de protection une fois debout. [Huit essais](mesures/p48/credits.txt)
 
-Sur le trajet très facile commun, les versions [AES](mesures/p47/aes-campagne.json) et [MVS](mesures/p47/mvs-campagne.json) finissent avec 30 300 points. Les vies, modes et scores correspondent après les dix premiers balayages, avec les mêmes transitions de partie. Les CRC vidéo diffèrent sur 87 relevés entre machines. Aucun intervalle supérieur à deux balayages sur ces deux parcours. Les campagnes normale et maximale concernent la MVS. Les mesures sont réalisées en émulation. La validation sur matériel physique reste ouverte.
+Sur le trajet très facile commun, les versions [AES](mesures/p48/aes-campagne.json) et [MVS](mesures/p48/mvs-campagne.json) finissent avec 30 300 points. Les vies, modes et scores correspondent après les dix premiers balayages, avec les mêmes transitions de partie. Les CRC vidéo diffèrent sur 88 relevés entre machines. Aucun intervalle supérieur à deux balayages sur ces deux parcours. Les campagnes normale et maximale concernent la MVS. Les mesures sont réalisées en émulation. La validation sur matériel physique reste ouverte.
 
 ## Refaire les calculs
 
-Depuis la racine de Wolf3D-NeoGeo-P47-Mesures.zip extrait, avec Python 3.11 ou ultérieur, exécuter sans optimisation Python. Les calculs hors émulateur ne demandent aucun BIOS.
+Depuis la racine de Wolf3D-NeoGeo-P48-Mesures.zip extrait, avec Python 3.11 ou ultérieur, exécuter sans optimisation Python. Les calculs hors émulateur ne demandent aucun BIOS.
 
     python3 tests/mesures.py
     python3 tests/regularite.py
@@ -72,8 +81,8 @@ Pour un nouveau rejeu, travailler dans une copie distincte. Prévoir les fichier
         python3 tests/credits.py mvs "$i"
         python3 tests/credits.py aes "$i"
     done
-    python3 tests/parcours.py mvs
-    python3 tests/parcours.py mvs 3
+    python3 tests/parcours.py mvs > mvs2.log
+    python3 tests/parcours.py mvs 3 > mvs3.log
     mkdir -p charge
     for i in $(seq 1 60); do python3 tests/surcharge.py mvs 3 "$i" > "charge/$i.json"; done
     python3 tests/mesures.py
@@ -85,7 +94,7 @@ Les trois dernières commandes emploient le parcours historique au premier choix
 
 ### Rejouer la sonde de masquage
 
-Utiliser la ROM P47 MVS par défaut et le cœur instrumenté indiqué plus haut sous Linux x86_64. Le point d’observation 0xC096 dépend du binaire. Les entrées de charge doivent être disponibles. Travailler dans une copie de l’archive de mesures.
+Utiliser la ROM P48 MVS par défaut et le cœur instrumenté indiqué plus haut sous Linux x86_64. Les points d’observation 0xC926 et 0xCBE4 suivent les deux boucles. Le point 0xCEBA compte les omissions. Ils dépendent du binaire. Les entrées de charge doivent être disponibles. Travailler dans une copie de l’archive de mesures.
 
     rustc --edition 2021 --crate-type cdylib -O tests/masquage.rs -o sonde.so
     mkdir -p masques controle
@@ -96,3 +105,13 @@ Utiliser la ROM P47 MVS par défaut et le cœur instrumenté indiqué plus haut 
     python3 tests/bilan_masques.py
 
 Chaque relevé contient l’indice, les bandes actives, les bandes peintes, les bandes visibles, les groupes peints et les groupes visibles. Les quatre premiers balayages sont exclus de ce décompte pour renouveler les listes après installation de la scène. Les CRC couvrent les 240 balayages de chaque essai.
+
+
+### Contrôler la transparence et isoler la couche FIX
+
+Depuis la même copie avec la ROM MVS, son BIOS, le cœur instrumenté et les 60 traces de charge, lancer les deux contrôles suivants.
+
+    python3 tests/zoom_masques.py
+    python3 tests/temoin.py
+
+Le second contrôle travaille dans un répertoire temporaire distinct. Il vérifie l’empreinte de la P48 et l’instruction de branchement avant de produire un témoin où les bandes restent écrites. Il répète les deux parcours avec les tuiles FIX rendues transparentes. Les 240 essais comparent aussi chaque bascule au relevé original. Le témoin sert uniquement aux mesures.

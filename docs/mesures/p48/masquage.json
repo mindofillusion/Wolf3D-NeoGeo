@@ -1,0 +1,14 @@
+{
+  "omises_rom": 872,
+  "balayages": 14400,
+  "images": 8520,
+  "bandes_actives": 356643,
+  "bandes_peintes": 336402,
+  "bandes_masquees": 27673,
+  "groupes_peints": 78565,
+  "groupes_masques": 4330,
+  "images_avec_groupe_masque": 3837,
+  "intervalles_trois": 0,
+  "avec_groupe_masque": 0,
+  "avec_bande_masquee": 0
+}

@@ -1,4 +1,4 @@
-// Sonde hôte de la P47, sans écriture dans la mémoire de la machine.
+// Sonde hôte de la P48, sans écriture dans la mémoire de la machine.
 #[path = "../ir68/ir68_3d/sprite_mask.rs"]
 mod sprite_mask;
 use sprite_mask::SpriteLine;
