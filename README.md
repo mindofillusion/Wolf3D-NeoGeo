@@ -10,11 +10,15 @@ En patrouille, les gardes et les SS utilisent les quatre phases de marche dans h
 
 Sur 60 scènes de surcharge à 32 ennemis, la P49 conserve **zéro intervalle de trois balayages**. Le minimum est de 35 présentations sur 59 balayages. Les contrôles portent aussi sur quatre parcours complets dans Geolith. Voir les [résultats et les limites](docs/Validation.md) et le [fonctionnement du masquage](docs/Moteur.md).
 
-### Archives P46 · version antérieure
+### Téléchargements P49
 
-[**ROM AES · Salon**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-AES.neo) · [**ROM MVS · Arcade**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-MVS.neo) · [**Pack complet**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46.zip)
+[**ROM AES · Salon**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p49/Wolf3D-NeoGeo-P49-AES.neo) · [**ROM MVS · Arcade**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p49/Wolf3D-NeoGeo-P49-MVS.neo) · [**Pack complet**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p49/Wolf3D-NeoGeo-P49.zip)
 
-[Kit de construction](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-Kit.zip) · [Essais et relevés](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-Mesures.zip) · [Empreintes SHA-256](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/SHA256SUMS.txt)
+[Kit de construction](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p49/Wolf3D-NeoGeo-P49-Kit.zip) · [Essais et relevés](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p49/Wolf3D-NeoGeo-P49-Mesures.zip) · [Empreintes SHA-256](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p49/SHA256SUMS.txt)
+
+[Vidéo comparative des patrouilles et du son des chiens](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p49/Comparaison-P48-P49.mp4) · [Guide AES](docs/Salon.md) · [Réglages MVS](docs/Reglages.md)
+
+La vidéo utilise une scène contrôlée dans Geolith. Le premier tir, à 5,88 s, provient de la P48. Le second, à 7,84 s, provient de la P49.
 
 Le pack réunit les deux ROM, les sources, les deux moteurs compilés, le kit, les guides et les mesures. Les archives de sources automatiques de GitHub demandent de [compiler les moteurs](docs/Compilation.md).
 
@@ -77,7 +81,7 @@ Chaque image utilise 64 rayons pour 320 colonnes d’écran. Le zoom horizontal 
 
 ### Historique de la P44
 
-La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith MVS, la campagne complète atteint **36,33 présentations/s** en moyenne. La simulation reste à **23,675 pas/s** et la banque graphique occupe **64 Mio**. Les 25 attentes de trois balayages de la P43 ont disparu du parcours. Les 60 essais artificiels à 32 ennemis gardent 111 attentes isolées de trois balayages. La [validation](docs/Validation.md) distingue les présentations, les changements de pixels et les pas de simulation.
+La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith MVS, la campagne complète atteint **36,33 présentations/s** en moyenne. La simulation reste à **23,675 pas/s** et la banque graphique occupe **64 Mio**. Les 25 attentes de trois balayages de la P43 ont disparu du parcours. Les 60 essais artificiels à 32 ennemis comptaient encore 111 attentes de trois balayages en P44. Les P48 et P49 les ont éliminées sur ce banc. La [validation](docs/Validation.md) distingue les présentations, les changements de pixels et les pas de simulation.
 
 [![Deux vues du même balayage sous Geolith, avec la cadence de chaque version](docs/images/cadence-p44.png)](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Les-25-intervalles.mp4)
 
@@ -89,7 +93,7 @@ La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith M
 - Le kit P49 inclus dans le pack utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
 - Le [guide de compilation](docs/Compilation.md) explique comment reconstruire le moteur depuis les sources, puis fabriquer une cartouche.
 - [Simulation et rendu](src/game.rs) · [Traversée de la grille](src/fps68.s) · [Projection des murs](src/wall68.s) · [Sprites](src/scan68.s) · [Audio Z80](src/ym2610.asm) · [Importateur](kit/importer.py).
-- Le dossier [ir68](ir68/) contient les composants utilisés pour cette révision. Le [dépôt IR68](https://github.com/mindofillusion/ir68) suit l’évolution du compilateur et des bibliothèques.
+- Le dossier [ir68](ir68/) contient les composants utilisés pour cette révision. Les modules de [masquage des sprites](https://github.com/mindofillusion/ir68/blob/51491c8e9a9baec5c993462e23113e5a8ba17cdd/neogeo/port/ir68_3d/sprite_mask.md) sont partagés avec IR68. Le [dépôt IR68](https://github.com/mindofillusion/ir68) suit l’évolution du compilateur et des bibliothèques.
 
 ## Crédits
 
