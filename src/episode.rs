@@ -10,7 +10,7 @@ const REACH:i32=0x100c00;
 #[inline(always)] unsafe fn sound(n:i32){if s(98)==0||s(102)==0{pb(0x320000,n+32)}}
 #[inline(never)] unsafe fn init_level(){
  let mut i=60;while i<85{w(i,0);i+=1}
- w(60,1);w(61,1);w(69,65535);
+ put(0x100358,0);w(60,1);w(61,1);w(69,65535);
  let src=rom(s(5))+0xa000;
  i=0;while i<4096{put(AREA+i,h(src+i));i+=2;if i&1023==0{pet()}}
 }
@@ -27,6 +27,9 @@ const REACH:i32=0x100c00;
   let j=h(g)>>3;
   (zone(j) as u8,b(src+j) as u8)
  });
+ let rect=0xfa000+(s(5)<<9)+(here<<2);
+ if s(63)==0&&here!=0{put(0x100358,h(rect));put(0x10035a,h(rect+2))}
+ else{put(0x100358,0)}
  w(70,here)
 }
 #[inline(never)] unsafe fn free_wall(o:i32)->bool{
@@ -43,7 +46,7 @@ const REACH:i32=0x100c00;
  // Si elle est déjà prise, la réexaminer à la fin du premier pas.
  if free_wall(o+d+d){pb(BUSY+((o+d+d)>>3),2)}
  w(76,0);w(71,o);w(72,d);w(73,f);w(74,1);w(75,zone(cell(s(2),s(3))));
- w(63,s(63)+1);w(11,s(11)+1);faces(o,f);sound(18)
+ put(0x100358,0);w(63,s(63)+1);w(11,s(11)+1);faces(o,f);sound(18)
 }
 #[inline(never)] unsafe fn advance_level(){
  let t=s(66)+s(33);
@@ -82,8 +85,10 @@ const REACH:i32=0x100c00;
  // Comme dans la version de référence, un objet déposé après le
  // lancer des rayons rejoint la liste à la projection suivante.
  w(138,(m-MAP)>>3);
- let d=((m-MAP)>>3)-s(135);
- if s(135)==0||d<0||d>130||d&63>2{w(130,0);w(133,0);w(92,0)}
+ let base=s(135)&4095;
+ let d=((m-MAP)>>3)-base;
+ let outside=if s(135)<16384{base==0||d<0||d>130||d&63>2}else{ir68_tracked(d<<3)==0};
+ if outside{w(130,0);w(133,0);w(92,0)}
  if id==2&&s(61)<2{pb(m+5,15);pb(m+7,29)}
  else if id==3{pb(m+5,8);pb(m+7,22)}
  else{pb(m+5,22);pb(m+7,28)}

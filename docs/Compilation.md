@@ -1,10 +1,9 @@
-# Construire et vérifier la P46
+# Construire et vérifier la P49
 
-La P46 unifie la difficulté des deux variantes. Le programme MVS lit les quatre valeurs du BIOS, la console AES conserve le choix à l’écran. La banque C et le [pilote sonore](Audio-P45.md) sont inchangés.
+La P49 conserve les quatre difficultés des deux variantes. Le programme MVS lit les quatre valeurs du BIOS, la console AES conserve le choix à l’écran. La banque C reste à 64 Mio. Les adresses de sprites et les banques de bruitages ont changé.
 
 - Pour jouer, ouvrir la ROM [AES](Salon.md) ou [MVS](Reglages.md) dans Geolith avec le BIOS correspondant.
 - Pour fabriquer une ROM personnalisée, suivre la [notice du kit](../kit/LISEZ-MOI.md) avec les neuf fichiers WL1 de la démo.
-- Pour reconstruire depuis la [cartouche P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo.neo), utiliser le kit compilé P46 ou compiler les cinq composants comme suit.
 
 ## Recompiler le moteur publié
 
@@ -25,26 +24,30 @@ Depuis la racine du jeu, dans une copie neuve, préparer l’environnement et fi
     bash compiler.sh mvs
     bash compiler.sh aes
 
-Le profil charge les options et le compilateur de la copie IR68 désignée. Utiliser uniquement une copie de confiance. La révision figée précède deux ajouts présents dans le dépôt du jeu. Le script prend donc localement [la politique de cadence](../ir68/ir68_fps/cadence.rs) et [l’audit VRAM](../ir68/ir68_codegen/vram68.md). Le compilateur produit un dossier build/p45.* distinct et actualise kit/moteur/ (MVS par défaut) ou kit/moteur-aes/ (AES) avec start.bin, rust.bin, angles.bin, center.bin et mute.bin. Ce dernier nom historique désigne le pilote sonore Z80. La construction de référence a reproduit les cinq fichiers à l’identique. Chacun des audits [MVS](mesures/p46/vram-mvs.json) et [AES](mesures/p46/vram-aes.json) couvre 590 sites du programme et deux du démarrage.
+Le profil charge les options et le compilateur de la copie IR68 désignée. Utiliser uniquement une copie de confiance. La révision figée précède certains ajouts présents dans le dépôt du jeu. Le script prend donc localement [la couverture opaque](../ir68/ir68_3d/sprite_cover.rs), [la politique de cadence](../ir68/ir68_fps/cadence.rs) et [l’audit VRAM](../ir68/ir68_codegen/vram68.md). Le compilateur produit un dossier build/p45.* distinct et actualise kit/moteur/ (MVS par défaut) ou kit/moteur-aes/ (AES) avec start.bin, rust.bin, angles.bin, center.bin et mute.bin. Ce dernier nom historique désigne le pilote sonore Z80. Chacun des audits [MVS](mesures/p49/vram-mvs.json) et [AES](mesures/p49/vram-aes.json) couvre 688 sites du programme et deux du démarrage.
 
 ## Fabriquer la cartouche
 
 Avec la démo DOS compatible, choisir une destination neuve. Pour personnaliser la difficulté MVS, utiliser --difficulte avec tres-facile, facile, normale (Bring 'em on! par défaut) ou difficile (maximum). Le BIOS peut mémoriser une autre valeur.
 
     python kit/importer.py /chemin/wolf3dsw.zip --verifier
-    python kit/importer.py /chemin/wolf3dsw.zip --sortie sortie-p46
-    python verifier.py sortie-p46/Wolf3D-NeoGeo.neo
+    python kit/importer.py /chemin/wolf3dsw.zip --sortie sortie-p49
+    python verifier.py sortie-p49/Wolf3D-NeoGeo.neo
     python kit/importer.py /chemin/wolf3dsw.zip --systeme aes --sortie sortie-aes
     python verifier.py --aes sortie-aes/Wolf3D-NeoGeo.neo
 
-Pour mettre à jour le programme et le pilote Z80, utiliser une MVS P46, P45, P44 ou R32 de référence avec les options par défaut, ou une P46 ou P45 AES pour reconstruire une AES. Le script détecte le système par empreinte. Pour passer de MVS à AES, réimporter la démo car la couche FIX change.
+Pour réassembler le programme et le pilote Z80 à partir des ressources déjà converties, partir uniquement de la P49 de référence du même système. Pour toute migration ou personnalisation, utiliser les commandes d’import ci-dessus.
 
-    python kit/reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P46.neo
-    python verifier.py copie-P46.neo
-    python kit/reconstruire.py Wolf3D-NeoGeo-P46-AES.neo copie-AES.neo
+    python kit/reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P49.neo
+    python verifier.py copie-P49.neo
+    python kit/reconstruire.py Wolf3D-NeoGeo-P49-AES.neo copie-AES.neo
     python verifier.py --aes copie-AES.neo
 
-Le vérificateur de publication contrôle l’en-tête, les tailles, les 64 Mio de graphismes et le SHA-256 complet. Une configuration personnalisée change volontairement cette dernière empreinte. Les options --p45 et --aes45 vérifient les éditions MVS et AES précédentes. L’option --p44 vérifie la P44. Les options --r31 et --ir68 vérifient respectivement la R31 originale et sa variante consolidée. Leur [guide historique](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/dcf212c29ee6a12286385afce0a96c7952908837/docs/Compilation.md) reste disponible.
+Le vérificateur de publication contrôle l’en-tête, les tailles, les 64 Mio de graphismes et le SHA-256 complet. Une configuration personnalisée change volontairement cette dernière empreinte. Utiliser --p47 ou --aes47 pour la P47, --p46 ou --aes46 pour la P46 et --p45 ou --aes45 pour la P45. L’option --p44 vérifie la P44. Les options --r31 et --ir68 vérifient respectivement la R31 originale et sa variante consolidée. Leur [guide historique](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/dcf212c29ee6a12286385afce0a96c7952908837/docs/Compilation.md) reste disponible.
+
+## Vérifier la cadence de la P49
+
+Voir le [protocole de validation](Validation.md) pour comparer les traces P46 et P49 à commandes identiques.
 
 ## Refaire les calculs de cadence de la P44
 

@@ -1,0 +1,195 @@
+{
+  "balayages": 139376,
+  "score": 65300,
+  "reprises": 19,
+  "manette": "776d1f86bf6695f8ea4bebbdaefed2f3b2fee4b90bdb534a5d1f46012163b2fa",
+  "trace": "78b8e27795dbed1bb0e89e76da09dd52c6e9ab6c1d861d0630cd09c1cb7cc800",
+  "campagne": {
+    "pages_s": 35.714,
+    "pixels_s": 35.319,
+    "simulation_s": 23.651,
+    "intervalles": {
+      "1": 26237,
+      "2": 49950
+    },
+    "min_59": 33,
+    "fenetres": 122313,
+    "sous_30": 0,
+    "combat_min_59": 33,
+    "combat_fenetres": 51594,
+    "pic_actifs": 18,
+    "retards": []
+  },
+  "etages": {
+    "1": {
+      "pages_s": 35.795,
+      "pixels_s": 34.704,
+      "simulation_s": 23.646,
+      "intervalles": {
+        "1": 1697,
+        "2": 3191
+      },
+      "min_59": 34,
+      "fenetres": 7913,
+      "sous_30": 0,
+      "combat_min_59": 35,
+      "combat_fenetres": 4824,
+      "pic_actifs": 8,
+      "retards": [],
+      "ennemis": 37
+    },
+    "2": {
+      "pages_s": 35.647,
+      "pixels_s": 35.468,
+      "simulation_s": 23.656,
+      "intervalles": {
+        "1": 2578,
+        "2": 4979
+      },
+      "min_59": 34,
+      "fenetres": 12209,
+      "sous_30": 0,
+      "combat_min_59": 35,
+      "combat_fenetres": 4745,
+      "pic_actifs": 18,
+      "retards": [],
+      "ennemis": 82
+    },
+    "3": {
+      "pages_s": 35.868,
+      "pixels_s": 35.097,
+      "simulation_s": 23.655,
+      "intervalles": {
+        "1": 1863,
+        "2": 3437
+      },
+      "min_59": 34,
+      "fenetres": 8520,
+      "sous_30": 0,
+      "combat_min_59": 35,
+      "combat_fenetres": 3829,
+      "pic_actifs": 5,
+      "retards": [],
+      "ennemis": 73
+    },
+    "4": {
+      "pages_s": 35.595,
+      "pixels_s": 35.436,
+      "simulation_s": 23.648,
+      "intervalles": {
+        "1": 3484,
+        "2": 6784
+      },
+      "min_59": 34,
+      "fenetres": 16453,
+      "sous_30": 0,
+      "combat_min_59": 34,
+      "combat_fenetres": 5547,
+      "pic_actifs": 16,
+      "retards": [],
+      "ennemis": 93
+    },
+    "5": {
+      "pages_s": 35.687,
+      "pixels_s": 35.069,
+      "simulation_s": 23.648,
+      "intervalles": {
+        "1": 3745,
+        "2": 7157
+      },
+      "min_59": 34,
+      "fenetres": 17348,
+      "sous_30": 0,
+      "combat_min_59": 35,
+      "combat_fenetres": 4376,
+      "pic_actifs": 6,
+      "retards": [],
+      "ennemis": 109
+    },
+    "6": {
+      "pages_s": 35.747,
+      "pixels_s": 35.682,
+      "simulation_s": 23.656,
+      "intervalles": {
+        "1": 2661,
+        "2": 5035
+      },
+      "min_59": 33,
+      "fenetres": 12404,
+      "sous_30": 0,
+      "combat_min_59": 33,
+      "combat_fenetres": 8105,
+      "pic_actifs": 9,
+      "retards": [],
+      "ennemis": 70
+    },
+    "7": {
+      "pages_s": 35.619,
+      "pixels_s": 35.46,
+      "simulation_s": 23.643,
+      "intervalles": {
+        "1": 2362,
+        "2": 4572
+      },
+      "min_59": 33,
+      "fenetres": 11071,
+      "sous_30": 0,
+      "combat_min_59": 33,
+      "combat_fenetres": 6061,
+      "pic_actifs": 17,
+      "retards": [],
+      "ennemis": 68
+    },
+    "8": {
+      "pages_s": 35.773,
+      "pixels_s": 34.941,
+      "simulation_s": 23.651,
+      "intervalles": {
+        "1": 1819,
+        "2": 3420
+      },
+      "min_59": 33,
+      "fenetres": 8386,
+      "sous_30": 0,
+      "combat_min_59": 35,
+      "combat_fenetres": 3592,
+      "pic_actifs": 7,
+      "retards": [],
+      "ennemis": 59
+    },
+    "9": {
+      "pages_s": 36.092,
+      "pixels_s": 34.019,
+      "simulation_s": 23.605,
+      "intervalles": {
+        "1": 1095,
+        "2": 1928
+      },
+      "min_59": 35,
+      "fenetres": 4619,
+      "sous_30": 0,
+      "combat_min_59": 35,
+      "combat_fenetres": 1193,
+      "pic_actifs": 1,
+      "retards": [],
+      "ennemis": 1
+    },
+    "10": {
+      "pages_s": 35.699,
+      "pixels_s": 35.783,
+      "simulation_s": 23.663,
+      "intervalles": {
+        "1": 4933,
+        "2": 9447
+      },
+      "min_59": 34,
+      "fenetres": 23390,
+      "sous_30": 0,
+      "combat_min_59": 35,
+      "combat_fenetres": 9322,
+      "pic_actifs": 12,
+      "retards": [],
+      "ennemis": 81
+    }
+  }
+}

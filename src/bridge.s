@@ -1,6 +1,12 @@
  .text
  .global grid32,wall64
 grid32:
+ cmpi.w #0x1420,0x10032e
+ bhi.s 1f
+ cmpi.w #0x1408,0x10032e
+ bls.s 1f
+ jmp fpsslow
+1:
  .incbin "fps68.bin"
 wall64:
  .incbin "wall68.bin"
@@ -78,3 +84,6 @@ fog:
  .include "game.scb3.s"
 
  .include "lib/ir68_fps/step68.s"
+
+fpsslow:
+ .incbin "fpsslow.bin"

@@ -183,8 +183,11 @@ ir68_tick_list:
  bne.s .Lthink
  cmpi.w #3,6(%a0)
  bne.s .Lthink
+ cmpi.w #0x1420,0x10032e
+ bhi.s 7f
  tst.w 18(%a0)
  beq.s .Lthink
+7:
  cmpi.w #1,14(%a0)
  beq.s .Lthink
  tst.w 8(%a0)
@@ -204,6 +207,32 @@ ir68_tick_list:
 | la phase du battant. Les tirs du joueur vérifient aussi le mobilier.
  .global ir68_open
 ir68_open:
+ cmpi.w #0x1420,0x10032e
+ bls.s .Lsegment
+ lea 0x100358,%a0
+ move.b 6(%sp),%d0
+ cmp.b (%a0),%d0
+ blo.s .Lsegment
+ cmp.b 1(%a0),%d0
+ bhs.s .Lsegment
+ move.b 10(%sp),%d0
+ cmp.b 2(%a0),%d0
+ blo.s .Lsegment
+ cmp.b 3(%a0),%d0
+ bhs.s .Lsegment
+ move.b 14(%sp),%d0
+ cmp.b (%a0),%d0
+ blo.s .Lsegment
+ cmp.b 1(%a0),%d0
+ bhs.s .Lsegment
+ move.b 18(%sp),%d0
+ cmp.b 2(%a0),%d0
+ blo.s .Lsegment
+ cmp.b 3(%a0),%d0
+ bhs.s .Lsegment
+ moveq #1,%d0
+ rts
+.Lsegment:
  movem.l %d2-%d7/%a2-%a3,-(%sp)
  move.w 38(%sp),%d0
  move.w 42(%sp),%d1
@@ -335,6 +364,12 @@ ir68_pursue:
  bhs.s 3f
  move.w %d1,%d0
 3:
+ cmpi.w #16,%d0
+ blo.s .LcloseActor
+ tst.w 18(%a0)
+ bne.s .LcloseActor
+ jmp ir68_think
+.LcloseActor:
  tst.w %d0
  beq.s .LfireNow
  cmpi.w #1,%d0
@@ -356,6 +391,10 @@ ir68_pursue:
 .LfireNow:
  jmp ir68_check_fire
 .Lmotion:
+ tst.w 18(%a0)
+ bne.s .LwalkNow
+ jmp ir68_move_free
+.LwalkNow:
  movem.l %d2-%d4,-(%sp)
  move.w 0x100252,%d0
  add.w %d0,%d0
@@ -480,7 +519,7 @@ ir68_mobile:
  move.w %d0,\k(%a3)
  .endr
  move.l %a3,-(%sp)
- movea.l #0x4b000,%a4
+ movea.l #0x4b400,%a4
  movea.l #0x100600,%a5
  movea.l #0x11400,%a6
  move.w 0x10030c,%d0
@@ -705,17 +744,8 @@ ir68_mobile:
  move.l %d0,72(%a3)
  bra.w .Lagain
 .Ltest:
- tst.w %d1
- bpl.s .Lclip
- moveq #0,%d1
-.Lclip:
- cmpi.w #319,%d1
- ble.s .Ldepth
- move.w #319,%d1
-.Ldepth:
- moveq #0,%d2
- move.b (%a4,%d1.w),%d2
- lsl.w #3,%d2
+ add.w %d1,%d1
+ move.w (%a4,%d1.w),%d2
  cmp.w (%a5,%d2.w),%d3
  rts
 .Lreturn:
@@ -787,6 +817,7 @@ ir68_begin_spans:
  | 100a00..100a7f est réservé à la hauteur précédente des objets.
  move.l %d0,0x1009f2
  move.w %d0,0x100a80
+ move.w %d0,0x100350
  rts
 ir68_book:
  movem.l %d2-%d7,-(%sp)
@@ -917,18 +948,32 @@ ir68_book:
 | 50 slot,54 dest,58 x,62 pas,66 n,70 z,74 contrôle,78 zoom,
 | 82 lignes (0 = liste de 16 tuiles),84 source,90 palette.
  .global ir68_emit
-ir68_emit:
+| Le même émetteur produit deux boucles sans branche de sélection par bande.
+| La boucle directe maintient la cadence des scènes peu chargées.
+.macro emit_bands dense
  movem.l %d2-%d7/%a2-%a6,-(%sp)
  lea 0x3c0000,%a0
  lea 2(%a0),%a1
  movea.l 52(%sp),%a2
  movea.l 84(%sp),%a3
  lea 0x100600,%a4
+.if \dense
+ lea 0x4b400,%a5
+.else
  lea 0x4b000,%a5
+.endif
  move.w #128,%d0
  move.w 58(%sp),%d1
  move.w 90(%sp),%d2
  move.w 70(%sp),%d3
+.if \dense
+ | Le mot haut du pas X vaut 1 si la hauteur est entièrement couverte.
+ moveq #0,%d4
+ tst.w 60(%sp)
+ beq.s 4f
+ moveq #-1,%d4
+4:
+.endif
  move.w 50(%sp),%d4
  move.w 66(%sp),%d5
  subq.w #1,%d5
@@ -945,23 +990,30 @@ ir68_emit:
  adda.w %d7,%a6
  add.w %d7,%d7
  adda.w %d7,%a6
-.Lstrand:
+.if \dense
+ ori.w #0x8000,%d4
+.endif
+.L\@_strand:
  cmpi.w #320,%d1
- bge.w .Lend
+ bge.w .L\@_end
  add.w 62(%sp),%d0
  move.w %d0,%d6
  andi.w #255,%d0
  lsr.w #8,%d6
- beq.w .Lhidden
+ beq.w .L\@_hidden
  tst.w %d1
  bpl.s 8f
  move.w %d6,%d7
  add.w %d1,%d7
- ble.w .Lhidden
+ ble.w .L\@_hidden
 8:
  move.w %d6,%d7
  lsr.w #1,%d7
  add.w %d1,%d7
+.if \dense
+ add.w %d7,%d7
+ move.w (%a5,%d7.w),%d7
+.else
  bpl.s 1f
  moveq #0,%d7
 1:
@@ -972,18 +1024,30 @@ ir68_emit:
  move.b (%a5,%d7.w),%d7
  andi.w #255,%d7
  lsl.w #3,%d7
+.endif
  cmp.w (%a4,%d7.w),%d3
- bhi.w .Lhidden
+ bhi.w .L\@_hidden
+.if \dense
+ tst.l %d4
+ bmi.w .L\@_covered
+.L\@_paint:
+ move.w %d4,(%a0)
+.else
  move.w %d4,%d7
  ori.w #0x8000,%d7
  move.w %d7,(%a0)
+.endif
  move.w %d6,%d7
  subq.w #1,%d7
  lsl.w #8,%d7
  or.w 78(%sp),%d7
  move.w %d7,(%a1)
  move.w %d4,%d7
+.if \dense
+ ori.w #0x400,%d7
+.else
  ori.w #0x8400,%d7
+.endif
  move.w %d7,(%a0)
  move.w %d1,%d7
  lsl.w #7,%d7
@@ -995,14 +1059,36 @@ ir68_emit:
  | Le contrôleur relit la même colonne tant que la source,
  | le format et la palette restent tous trois identiques.
  move.w 82(%sp),%d7
- bne.s .LcheckSurface
+.if \dense
+ bne.w .L\@_checkSurface
+.else
+ bne.s .L\@_checkSurface
+.endif
  cmpa.l (%a6),%a3
- bne.s .LupdateTile
+.if \dense
+ bne.s .L\@_diffTile
+.else
+ bne.s .L\@_updateTile
+.endif
  cmp.w 4(%a6),%d2
- bne.s .LupdateTile
+ bne.s .L\@_updateTile
  lea 32(%a3),%a3
- bra.w .Lnext
-.LupdateTile:
+.if \dense
+ bra.w .L\@_next
+.L\@_diffTile:
+ tst.w (%a6)
+ ble.s .L\@_updateTile
+ cmp.w 4(%a6),%d2
+ bne.s .L\@_updateTile
+ move.l %a3,(%a6)
+ move.w #2,4(%a0)
+ .rept 16
+ move.w (%a3)+,(%a1)
+ .endr
+ move.w #1,4(%a0)
+.endif
+ bra.w .L\@_next
+.L\@_updateTile:
  move.l %a3,(%a6)
  move.w %d2,4(%a6)
  .rept 16
@@ -1010,30 +1096,34 @@ ir68_emit:
  | Même port. Le déplacement impose 12 cycles au lieu de 8.
  move.w %d2,2(%a0)
  .endr
- bra.w .Lnext
-.LcheckSurface:
+ bra.w .L\@_next
+.L\@_checkSurface:
  | Adresse de ROM >= 0x80000 pour un objet debout. Une surface
  | utilise le mot de poids fort inversé pour coder la hauteur.
  not.w %d7
  cmp.w (%a6),%d7
- bne.s .LupdateSurface
+ bne.s .L\@_updateSurface
  cmpa.w 2(%a6),%a3
- bne.s .LupdateSurface
+ bne.s .L\@_updateSurface
  cmp.w 4(%a6),%d2
- beq.w .Ladvance
-.LupdateSurface:
+ beq.w .L\@_advance
+.L\@_updateSurface:
  move.w %d7,(%a6)
  move.w %a3,2(%a6)
  move.w %d2,4(%a6)
  not.w %d7
+.if \dense
+ lea 0x108940,%a5
+.else
  lea 0x100940,%a5
-.Lsurface:
+.endif
+.L\@_surface:
  cmpi.w #16,%d7
- beq.s .Llong
+ beq.s .L\@_long
  cmpi.w #8,%d7
- beq.s .Lmedium
+ beq.s .L\@_medium
  cmpi.b #8,(%a5,%d4.w)
- bne.s .Lshort
+ bne.s .L\@_short
  move.b #4,(%a5,%d4.w)
  move.w %a3,%d7
  .rept 4
@@ -1048,15 +1138,15 @@ ir68_emit:
  move.w #0,(%a1)
  nop
  .endr
- bra.w .Lrestore
-.Lshort:
+ bra.w .L\@_restore
+.L\@_short:
  move.w %a3,%d7
- bra.w .Lrows4
-.Lmedium:
+ bra.w .L\@_rows4
+.L\@_medium:
  move.b #8,(%a5,%d4.w)
  move.w %a3,%d7
- bra.s .Lrows8
-.Llong:
+ bra.s .L\@_rows8
+.L\@_long:
  move.w %a3,%d7
  .rept 8
  move.w %d7,(%a1)
@@ -1064,14 +1154,14 @@ ir68_emit:
  move.w %d2,(%a1)
  nop
  .endr
-.Lrows8:
+.L\@_rows8:
  .rept 4
  move.w %d7,(%a1)
  addq.w #1,%d7
  move.w %d2,(%a1)
  nop
  .endr
-.Lrows4:
+.L\@_rows4:
  .rept 4
  move.w %d7,(%a1)
  addq.w #1,%d7
@@ -1079,39 +1169,69 @@ ir68_emit:
  nop
  .endr
  | Toutes les surfaces doivent restaurer la table des rayons.
-.Lrestore:
+.L\@_restore:
+.if \dense
+ lea 0x4b400,%a5
+.else
  lea 0x4b000,%a5
- bra.s .Ladvance
-.Lhidden:
+.endif
+ bra.s .L\@_advance
+.if \dense
+.L\@_covered:
+ | Jamais d'occultation partielle. Les deux limites sont exclusives à droite.
+ cmp.w 0x100352,%d1
+ blt.w .L\@_paint
+ move.w %d1,%d7
+ add.w %d6,%d7
+ cmp.w 0x100354,%d7
+ bgt.w .L\@_paint
+ | Conserver la réservation de tête comme si elle avait été peinte.
+ cmpa.l 52(%sp),%a2
+ bne.s .L\@_hidden
+ move.w #1,48(%sp)
+.endif
+.L\@_hidden:
  tst.w 82(%sp)
- bne.s .Ladvance
+ bne.s .L\@_advance
  lea 32(%a3),%a3
- bra.s .Lnext
-.Ladvance:
+ bra.s .L\@_next
+.L\@_advance:
  adda.w 82(%sp),%a3
-.Lnext:
+.L\@_next:
  addq.l #6,%a6
  addq.w #1,%d4
  addq.l #2,%a2
  add.w %d6,%d1
- dbra %d5,.Lstrand
-.Lend:
+ dbra %d5,.L\@_strand
+.L\@_end:
  movem.l (%sp)+,%d2-%d7/%a2-%a6
  | Seule la tête du groupe touche le groupe suivant. Une bande
  | coupée à gauche laisse un mot nul dans le tampon de cette page.
  | Renvoyer exactement 0 ou 1 sur 32 bits, jamais le masque SEQ.
  movea.l 8(%sp),%a0
  moveq #0,%d0
+.if \dense
+ tst.w 4(%sp)
+ bne.s .L\@_occupied
+.endif
  tst.w (%a0)
- bne.s .Loccupied
+ bne.s .L\@_occupied
  moveq #1,%d0
-.Loccupied:
+.L\@_occupied:
  rts
 
 | Deux banques de sept et six entrées de 560 octets. Les 64 intersections et jusqu'à 20 cellules
 | visibles, sans aucune image. Dépassement = ignorer la mise en cache.
 | Principales après AREA, les positions et REACH (128 octets). Intermédiaires dans
 | 10a310..10b02f, après les 512 octets des marques compactes.
+.endm
+ir68_emit_small:
+ emit_bands 0
+ir68_emit:
+ cmpi.w #0x1420,0x10032e
+ bls.w ir68_emit_small
+ emit_bands 1
+
  .global ir68_store,ir68_recall
 ir68_recall:
  | P44. Les angles multiples de 4 vont toujours dans les sept entrées
@@ -1237,8 +1357,44 @@ ir68_store:
 | Réservation temporaire des neuf indicateurs de présence. Conserver
 | la valeur exacte, même pour une case déjà occupée. Aucun appel de
 | simulation entre la pose et la restauration des indicateurs.
- .global ir68_tag,ir68_untag
+ .global ir68_tag,ir68_untag,ir68_tracked
+| Trois cases centrales, deux ailes de trois et deux extrémités de deux.
+| Une seule liste tournée avec la caméra pour marquer, restaurer et valider.
+.macro fan dx,dy
+ .word (\dx),2*(\dx),3*(\dx)
+ .irp side,1,-1
+ .word 2*(\dx)+\side*(\dy),3*(\dx)+\side*(\dy),4*(\dx)+\side*(\dy)
+ .word 5*(\dx)+2*\side*(\dy),6*(\dx)+2*\side*(\dy)
+ .endr
+ .space 6
+.endm
+.Lfan:
+ fan 8,512
+ fan 512,-8
+ fan -8,-512
+ fan -512,8
+.macro stencil
+ move.w 0x10031e,%d0
+ lsr.w #7,%d0
+ andi.w #96,%d0
+ lea .Lfan(%pc),%a1
+ adda.w %d0,%a1
+.endm
+ir68_tracked:
+ stencil
+ move.w 6(%sp),%d1
+ .rept 13
+ cmp.w (%a1)+,%d1
+ beq.s 1f
+ .endr
+ moveq #0,%d0
+ rts
+1:
+ moveq #1,%d0
+ rts
 ir68_tag:
+ cmpi.w #16384,0x10031e
+ bhs.w 1f
  movea.l 4(%sp),%a0
  lea 0x100330,%a1
  .irp k,0,8,16,512,520,528,1024,1032,1040
@@ -1246,11 +1402,34 @@ ir68_tag:
  move.b #1,\k(%a0)
  .endr
  rts
+1:
+ stencil
+ movea.l 4(%sp),%a0
+ .set tag_slot,0x100330
+ .rept 13
+ move.w (%a1)+,%d0
+ move.b (%a0,%d0.w),tag_slot
+ move.b #1,(%a0,%d0.w)
+ .set tag_slot,tag_slot+1
+ .endr
+ rts
 ir68_untag:
+ cmpi.w #16384,0x10031e
+ bhs.w 1f
  movea.l 4(%sp),%a0
  lea 0x100330,%a1
  .irp k,0,8,16,512,520,528,1024,1032,1040
  move.b (%a1)+,\k(%a0)
+ .endr
+ rts
+1:
+ stencil
+ movea.l 4(%sp),%a0
+ .set tag_slot,0x100330
+ .rept 13
+ move.w (%a1)+,%d0
+ move.b tag_slot,(%a0,%d0.w)
+ .set tag_slot,tag_slot+1
  .endr
  rts
 
@@ -1282,15 +1461,15 @@ ir68_actor_late:
  cmpi.w #58496,%d1
  blo.w .Lintime
 .Lexpired:
- | Finir les dernières bandes seulement sur un pas long avec réserve.
+ | Pas long, 17 actifs au plus. Les délais des murs restent inchangés.
  | La page demeure invisible avant validation et bascule par l'IRQ.
  cmpi.w #2,%d0
  bne.s .Lafter
  cmpi.w #2,0x100236
  bne.s .Lcancel
- cmpi.w #0x1420,0x10032e
+ cmpi.w #0x1422,0x10032e
  bhi.s .Lcancel
- cmpi.w #195,0x100328
+ cmpi.w #225,0x100328
  blo.s .Lallow
  cmpi.w #241,0x100328
  blo.s .Lcancel
@@ -1299,7 +1478,7 @@ ir68_actor_late:
  bra.s .Lintime
 .Lafter:
  tst.w 0x10032a
- beq.s .Lcancel
+ beq.s .LshortCheck
  move.w 0x3c0006,%d1
  cmpi.w #0xf800,%d1
  bhs.w .Lintime
@@ -1311,4 +1490,60 @@ ir68_actor_late:
  rts
 .Lintime:
  moveq #0,%d0
+ rts
+
+| Après une rotation, une reprise de marche peut arriver pendant la vue
+| au repos. Sur un pas court seulement, accepter dix lignes de plus
+| pour les objets distants avec au plus un acteur actif. Ne rien ajouter
+| au chemin de reprise d'un pas long qui traverse le VBlank.
+.LshortCheck:
+ cmpi.w #1,%d0
+ bne.s .Lcancel
+ cmpi.w #512,6(%sp)
+ blo.s .Lcancel
+ cmpi.w #61696,%d1
+ bhs.s .Lcancel
+ cmpi.w #0x1402,0x10032e
+ bhi.s .Lcancel
+ move.w 0x100228,%d1
+ andi.w #15,%d1
+ bne.s .Lcancel
+ move.w 0x10032c,%d1
+ andi.w #12,%d1
+ bne.s .Lintime
+ bra.s .Lcancel
+
+| Compteurs FIX. 0 à 655350, quotient garanti sur 16 bits.
+| Une seule division donne le quotient et le chiffre courant.
+ .global ir68_digits
+ir68_digits:
+ move.w 6(%sp),%d1
+ move.l 8(%sp),%d0
+ movea.w 14(%sp),%a1
+ lea 0x3c0000,%a0
+ move.l %d2,-(%sp)
+1:
+ divu.w #10,%d0
+ move.l %d0,%d2
+ swap %d2
+ andi.l #65535,%d0
+ add.w %d2,%d2
+ addi.w #0x40de,%d2
+2:
+ move.w %d1,(%a0)
+ move.w %d2,2(%a0)
+ addq.w #1,%d1
+ addq.w #1,%d2
+ move.w %d1,(%a0)
+ move.w %d2,2(%a0)
+ subi.w #33,%d1
+ subq.l #1,%a1
+ cmpa.w #0,%a1
+ beq.s 3f
+ tst.l %d0
+ bne.s 1b
+ move.w #0x40dc,%d2
+ bra.s 2b
+3:
+ move.l (%sp)+,%d2
  rts

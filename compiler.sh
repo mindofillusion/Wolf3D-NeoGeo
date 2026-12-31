@@ -17,6 +17,7 @@ m=$W/m68k
 mkdir -p "$m"
 cp -R "$ROOT/src/." "$W/"
 cp "$ROOT/ir68/ir68_fps/cadence.rs" "$W/cadence.rs"
+cp "$ROOT/ir68/ir68_3d/sprite_cover.rs" "$W/coverage.rs"
 export IR68_AS="$W/adapter.py" IR68_VASM="${IR68_VASM:-vasmm68k_mot}"
 export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$W" TEMP="$W" TMP="$W"
 chmod +x "$W/adapter.py"
@@ -78,6 +79,7 @@ rustc --edition=2021 -O --extern ir68_3d="$W/libir68_3d.rlib" --extern ir68_port
 ./art asm >zoom5.inc
 ./art angles
 )
+"$IR68_VASM" -quiet -m68000 -DDIRECT=1 -I"$W" -Fbin -o "$W/fpsslow.bin" "$W/fps68.s"
 for name in fps68 wall68;do "$IR68_VASM" -quiet -m68000 -I"$W" -Fbin -o "$W/$name.bin" "$W/$name.s";done
 cd "$W"
 m68k-linux-gnu-as -m68000 -o bridge.o bridge.s

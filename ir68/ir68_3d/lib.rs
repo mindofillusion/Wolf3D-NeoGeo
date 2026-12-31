@@ -292,3 +292,6 @@ pub mod raster;
 pub mod columns_fine;
 pub mod fine_scene;
 pub mod octant;
+#[cfg(not(target_arch="m68k"))]
+pub mod sprite_mask;
+pub mod sprite_cover;

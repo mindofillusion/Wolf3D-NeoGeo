@@ -1,0 +1,29 @@
+[
+  {
+    "sites": 688,
+    "fonctions": {
+      "ir68_init": 11,
+      "_ZN4game7upright17hc9637fe4cdf568c5E": 4,
+      "_ZN4game8portrait17h63968db10c57de2eE": 1,
+      "_ZN4game4card17hf2fb73658d2afe66E": 2,
+      "_ZN4game3gun17h93191d5e1d48d364E": 2,
+      "_ZN4game9inventory17hd291c38657264c0aE": 1,
+      "_ZN4game6letter17h203337efe1444d40E": 2,
+      "wall64": 146,
+      "ir68_gun": 16,
+      "ir68_emit_small": 82,
+      "ir68_emit": 98,
+      "ir68_digits": 2,
+      "ir68_panel": 1,
+      "ir68_scb3_100400_96_100800_64": 320
+    },
+    "risques": []
+  },
+  {
+    "sites": 2,
+    "fonctions": {
+      ".data+0x400": 2
+    },
+    "risques": []
+  }
+]

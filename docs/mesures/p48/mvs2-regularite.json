@@ -1,0 +1,197 @@
+{
+  "rom": "628f249d61a14f73f6d8bd3c27799542fd4aff692dafda22949c526cb7d4ecf6",
+  "p46": {
+    "pages_s": 35.802,
+    "pixels_s": 35.104,
+    "simulation_s": 23.654,
+    "intervalles": {
+      "1": 19164,
+      "2": 35849,
+      "3": 3
+    },
+    "min_59": 33,
+    "fenetres": 88525,
+    "sous_30": 0,
+    "combat_min_59": 35,
+    "combat_fenetres": 44313,
+    "pic_actifs": 14,
+    "retards": [
+      [
+        6,
+        61298,
+        3
+      ],
+      [
+        6,
+        62923,
+        3
+      ],
+      [
+        9,
+        97116,
+        3
+      ]
+    ]
+  },
+  "p48": {
+    "pages_s": 35.805,
+    "pixels_s": 35.107,
+    "simulation_s": 23.652,
+    "intervalles": {
+      "1": 19165,
+      "2": 35853
+    },
+    "min_59": 33,
+    "fenetres": 88520,
+    "sous_30": 0,
+    "combat_min_59": 35,
+    "combat_fenetres": 44308,
+    "pic_actifs": 14,
+    "retards": []
+  },
+  "comparaison": {
+    "page": {
+      "balayages_differents": 58984,
+      "suite_identique": false
+    },
+    "pixels": {
+      "balayages_differents": 346,
+      "suite_identique": false
+    },
+    "etage": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "mode": {
+      "balayages_differents": 5,
+      "suite_identique": true,
+      "decalage_max": 1
+    },
+    "pas": {
+      "balayages_differents": 4,
+      "suite_identique": true,
+      "decalage_max": 1
+    },
+    "score": {
+      "balayages_differents": 0,
+      "suite_identique": true,
+      "decalage_max": 0
+    },
+    "vies": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "reprises": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "effectif": {
+      "balayages_differents": 0,
+      "suite_identique": true
+    },
+    "actifs": {
+      "balayages_differents": 5,
+      "suite_identique": false
+    },
+    "eliminations": {
+      "balayages_differents": 0,
+      "suite_identique": true,
+      "decalage_max": 0
+    }
+  },
+  "passages": [
+    {
+      "index": 61298,
+      "avant": {
+        "pages": [
+          61294,
+          61295,
+          61298,
+          61299
+        ],
+        "pixels": [
+          61294,
+          61299,
+          61300
+        ]
+      },
+      "apres": {
+        "pages": [
+          61294,
+          61295,
+          61296,
+          61298,
+          61299
+        ],
+        "pixels": [
+          61294,
+          61297,
+          61299,
+          61300
+        ]
+      }
+    },
+    {
+      "index": 62923,
+      "avant": {
+        "pages": [
+          62919,
+          62920,
+          62923,
+          62924
+        ],
+        "pixels": [
+          62919,
+          62924,
+          62925
+        ]
+      },
+      "apres": {
+        "pages": [
+          62919,
+          62920,
+          62921,
+          62923,
+          62924
+        ],
+        "pixels": [
+          62919,
+          62922,
+          62924,
+          62925
+        ]
+      }
+    },
+    {
+      "index": 97116,
+      "avant": {
+        "pages": [
+          97112,
+          97113,
+          97116,
+          97117
+        ],
+        "pixels": [
+          97112,
+          97117,
+          97118
+        ]
+      },
+      "apres": {
+        "pages": [
+          97112,
+          97113,
+          97114,
+          97116,
+          97117
+        ],
+        "pixels": [
+          97112,
+          97115,
+          97117,
+          97118
+        ]
+      }
+    }
+  ]
+}
