@@ -54,7 +54,7 @@ static PROFILE:Profile=Profile::preset(0);
  w(17,65535);w(29,65535);w(30,0);w(31,65535);
  if s(56)!=0{w(44,0);shield()}
  w(38,s(54));w(56,0);if s(98)!=2{w(39,0)}w(40,0);w(41,0);w(42,65535);w(43,0);w(44,0);w(45,65535);w(46,0);w(48,0);w(49,0);w(50,s(4));w(51,0);w(52,0);w(53,0);
- init_level();put(SEEN,0);w(19,2);spawn_actors(s(55)!=0);
+ init_level();put(SEEN,0);w(19,2);spawn_actors();
 
 }
 // 64 entrées par page, sans hypothèse sur le contenu initial de la RAM.
@@ -112,7 +112,7 @@ static PROFILE:Profile=Profile::preset(0);
  if cfg!(aes){w(54,3);w(55,2);w(102,0)}else{
  let v=b(0x10fd8a);
  w(54,if v<4{v+2}else{3});
- let hard=b(0x10fd8b);w(55,if hard>1{0}else{hard});
+ let difficulty=b(0x10fd8b);w(55,if difficulty>3{2}else{difficulty});
  w(102,if b(0x10fd8c)==1{1}else{0})}
  w(103,0);w(104,0);
  w(58,7);w(59,s(57));
@@ -320,7 +320,7 @@ const BUSY:i32=0x10b200;
 #[inline(always)] fn mx(i:i32)->i32{((i&63)<<8)+128}
 #[inline(always)] fn my(i:i32)->i32{((i>>6)<<8)+128}
 #[inline(always)] unsafe fn endmob()->i32{MOB+(s(34)<<5)}
-#[inline(never)] unsafe fn spawn_actors(hard:bool){
+#[inline(never)] unsafe fn spawn_actors(){
  w(32,0);w(33,0);w(34,0);w(35,0x2175);w(36,s(55));w(37,0);
  let mut g=DOOR;
  while g<DOOR+48{put(g,0);g+=8}
@@ -334,11 +334,11 @@ const BUSY:i32=0x10b200;
   put(m+6,0);pb(m+5,0);
   let f=b(src+0x9000+j);
   // Le plan WL1 encode les renforts moyen et difficile par paliers de 16.
-  let skip=if cfg!(aes){f>=if s(55)<2{16}else if s(55)==2{32}else{48}}else{!hard&&f>=16};
+  let skip=f>=if s(55)<2{16}else if s(55)==2{32}else{48};
   if skip||s(34)>=120{continue}
   let a=endmob();w(34,s(34)+1);
   put(a,mx(j));put(a+2,my(j));put(a+4,(f&3)<<1);put(a+6,if f&4==0{0}else{1});
-  put(a+8,if kind==1{1}else if kind==2{100}else if kind==3{if cfg!(aes){850+mul(s(55),100)+if s(55)==3{50}else{0}}else if hard{1200}else{850}}else{25});put(a+10,0);put(a+12,0);put(a+14,kind);put(a+24,b(src+0xb000+j)&4);put(a+26,b(src+0xa000+j));put(a+28,0);
+  put(a+8,if kind==1{1}else if kind==2{100}else if kind==3{850+mul(s(55),100)+if s(55)==3{50}else{0}}else{25});put(a+10,0);put(a+12,0);put(a+14,kind);put(a+24,b(src+0xb000+j)&4);put(a+26,b(src+0xa000+j));put(a+28,0);
   put(a+16,j);put(a+18,0);put(a+20,0);put(a+22,0);pb(BUSY+j,1)
  }
  pet()

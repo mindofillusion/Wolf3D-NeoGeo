@@ -1,4 +1,6 @@
-# Wolf3D-NeoGeo P45 · Moteur
+# Wolf3D-NeoGeo P46 · Moteur
+
+La [déclaration Soft DIP](../src/softdip.inc) MVS encode la difficulté dans l’octet 0x24. Le quartet haut sélectionne la position 2, en comptant depuis zéro. Le quartet bas indique quatre choix. Le BIOS transmet l’indice dans 0x10FD8B. Le [jeu](../src/game.rs) retient 2 pour une valeur hors plage. Les deux systèmes partagent le filtrage des renforts, le calcul des dégâts et la santé du boss. Le scénario de démonstration conserve son propre réglage temporaire. Voir [le tableau des correspondances](Reglages.md).
 
 La P45 ajoute la [sélection sur AES](Salon.md) et agrandit la [file sonore du Z80](Audio-P45.md) sur les deux machines. Le moteur de rendu de la P44 reste commun. Voir les [contrôles des deux variantes](Validation.md).
 

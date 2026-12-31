@@ -1,0 +1,8 @@
+mvs 0 ennemis 11 position (8072, 1664) angle 0 164 protection 296 OK
+mvs 1 ennemis 11 position (8072, 1664) angle 0 164 protection 296 OK
+mvs 2 ennemis 20 position (8072, 1664) angle 0 164 protection 296 OK
+mvs 3 ennemis 37 position (8072, 1664) angle 0 164 protection 296 OK
+aes 0 ennemis 11 position (8072, 1664) angle 0 164 protection 296 OK
+aes 1 ennemis 11 position (8072, 1664) angle 0 164 protection 296 OK
+aes 2 ennemis 20 position (8072, 1664) angle 0 164 protection 296 OK
+aes 3 ennemis 37 position (8072, 1664) angle 0 164 protection 296 OK

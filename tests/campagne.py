@@ -1,9 +1,10 @@
-"""Parcours sans injection. pad44.bin est livré dans le dossier Controles."""
-from geolith import aes,run,state,d,w,c,sys,rom
+"""Parcours sans injection. P46 AES ou MVS très facile, manette pad44.bin."""
+from geolith import aes,run,state,d,w,c,sys,rom,level
 from pathlib import Path
 import json,zlib,hashlib,struct
 from collections import Counter,deque
 
+if not aes:assert level==0, 'Utiliser campagne.py mvs 0 pour ce parcours historique'
 pad=Path('pad44.bin').read_bytes()
 if aes:
  run(6,k=16);run()

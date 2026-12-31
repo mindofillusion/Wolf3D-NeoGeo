@@ -1,12 +1,12 @@
 # Wolf3D-NeoGeo
 
-**Wolf3D-NeoGeo P45 pour AES et MVS** · Les dix cartes de l’épisode shareware sont jouables, étage secret compris. Le moteur calcule la vue pendant la partie. Il tourne sur le 68000 avec du code Rust `no_std` compilé par [IR68](https://github.com/mindofillusion/ir68), de l’assembleur et un pilote Z80 pour le YM2610.
+**Wolf3D-NeoGeo P46 pour AES et MVS** · Les dix cartes de l’épisode shareware sont jouables, étage secret compris. Le moteur calcule la vue pendant la partie. Il tourne sur le 68000 avec du code Rust `no_std` compilé par [IR68](https://github.com/mindofillusion/ir68), de l’assembleur et un pilote Z80 pour le YM2610.
 
 ## Télécharger
 
-[**ROM AES · Salon**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-AES.neo) · [**ROM MVS · Arcade**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-MVS.neo) · [**Pack complet**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45.zip)
+[**ROM AES · Salon**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-AES.neo) · [**ROM MVS · Arcade**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-MVS.neo) · [**Pack complet**](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46.zip)
 
-[Kit de construction](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-Kit.zip) · [Essais et relevés](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-Mesures.zip) · [Empreintes SHA-256](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/SHA256SUMS.txt)
+[Kit de construction](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-Kit.zip) · [Essais et relevés](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-Mesures.zip) · [Empreintes SHA-256](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/SHA256SUMS.txt)
 
 Le pack réunit les deux ROM, les sources, les deux moteurs compilés, le kit, les guides et les mesures. Les archives de sources automatiques de GitHub demandent de [compiler les moteurs](docs/Compilation.md).
 
@@ -33,11 +33,15 @@ Choisir le système correspondant dans Geolith avec son propre BIOS. Démarrer �
 
 Une vie ordinaire ramène à l’entrée de l’étage. Au dernier décès, un crédit dans les dix secondes du **Continue** permet de se relever sur place. On peut tourner pendant la remontée. La protection de cinq secondes commence une fois debout.
 
-## P45 · Son et affichage
+## P46 · Quatre difficultés sur la borne
 
-En combat dense, la file du Z80 accepte désormais 31 effets en attente. Sur les 60 essais de surcharge MVS, les 20 240 demandes ont déclenché un effet, contre 990 rejets sur la P44. [Mesures audio](docs/Audio-P45.md)
+Le BIOS MVS propose les quatre choix de la version de salon. Le réglage initial est **Bring 'em on!** sur les deux machines. Si la borne a déjà mémorisé une configuration, vérifier la ligne **DIFFICULTE** après la mise à jour.
 
-Les deux éditions ont terminé le [parcours de contrôle](docs/Validation.md) avec 30 300 points dans Geolith. Le moteur a présenté en moyenne 36,32 pages/s sur AES et 36,31 sur MVS. La banque C occupe 64 Mio dans les deux ROM.
+![Réglages MVS dans le BIOS](docs/images/softdip-mvs.png)
+
+Sur la campagne MVS en difficulté maximale dans Geolith, le moteur a présenté 35,71 images/s en moyenne. Le minimum est de 32 sur 59 balayages. Cinq intervalles isolés ont duré trois balayages. Les deux éditions conservent 64 Mio de graphismes.
+
+[Résultats de campagne en difficulté normale et maximale](docs/Validation.md) · [Mesures audio de la P45](docs/Audio-P45.md)
 
 ## MVS · Régler la difficulté, les vies et le son
 
@@ -50,10 +54,10 @@ Ces réglages se changent **sans recompilation**. Avec le BIOS MVS standard, ouv
 | Réglage de la cartouche | Choix | Par défaut |
 | --- | --- | --- |
 | `VIES/CREDIT` | 2, 3, 4 ou 5 vies par crédit | 3 vies |
-| `DIFFICULTE` | NORMALE ou DIFFICILE | NORMALE |
+| `DIFFICULTE` | TRES FACILE, FACILE, BRING 'EM ON ou DIFFICILE | BRING 'EM ON |
 | `SON DEMO` | AVEC ou SANS | AVEC |
 
-Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P45 MVS lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
+Avec **5 VIES**, la partie commence avec 5 vies. Un nouvel appui sur **Start** ou une pièce ajoute 5 vies, jusqu’à 99. La P46 MVS lit ces entrées directement. Le tarif de **CABINET SETTING** ne change donc pas le nombre de vies accordées.
 
 [Guide détaillé des réglages, du Continue et de l’importateur](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/docs/Reglages.md)
 
@@ -72,7 +76,7 @@ La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith M
 ## Construire et étudier le projet
 
 - [Fonctionnement du moteur et changements depuis la R31](docs/Moteur.md) · [Relevés de cadence](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo-P44-Mesures.zip).
-- Le [kit P45](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p45/Wolf3D-NeoGeo-P45-Kit.zip) utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
+- Le [kit P46](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p46/Wolf3D-NeoGeo-P46-Kit.zip) utilise les neuf fichiers de l’édition WL1 prise en charge. La [notice](kit/LISEZ-MOI.md) détaille les réglages de difficulté, de vies et de son.
 - Le [guide de compilation](docs/Compilation.md) explique comment reconstruire le moteur depuis les sources, puis fabriquer une cartouche.
 - [Simulation et rendu](src/game.rs) · [Traversée de la grille](src/fps68.s) · [Projection des murs](src/wall68.s) · [Sprites](src/scan68.s) · [Audio Z80](src/ym2610.asm) · [Importateur](kit/importer.py).
 - Le dossier [ir68](ir68/) contient les composants utilisés pour cette révision. Le [dépôt IR68](https://github.com/mindofillusion/ir68) suit l’évolution du compilateur et des bibliothèques.

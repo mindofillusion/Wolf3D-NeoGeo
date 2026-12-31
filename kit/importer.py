@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
 
 ROOT=Path(__file__).resolve().parent
+DIFFICULTES=("tres-facile","facile","normale","difficile")
 REQUIRED={'AUDIOHED.WL1':'39351624ae6f8eef4b873e060c1a6f3e5ee7e81c4939c485275a89b145336338',
           'AUDIOT.WL1':'1e2c9ae30398a14c61a4ddd39aabaa0dbcc984cc4924a3e51df75574c259cfb9',
           'GAMEMAPS.WL1': 'a6a6654b342f2c027bcb22bfce0a41f9fc0063b775e9e4da0c771970e53e11aa',
@@ -42,7 +43,7 @@ def main():
     parser.add_argument("--verifier",action="store_true",help="Examiner les fichiers source sans générer de ROM")
     parser.add_argument("--systeme",choices=("mvs","aes"),default="mvs",help="MVS avec Soft DIP ou AES avec choix de difficulté")
     parser.add_argument("--vies",type=int,choices=(2,3,4,5),default=3,help="Vies par crédit par défaut")
-    parser.add_argument("--difficulte",choices=("normale","difficile"),default="normale",help="Difficulté MVS par défaut")
+    parser.add_argument("--difficulte",choices=DIFFICULTES,default="normale",help="Difficulté MVS par défaut (normale = Bring 'em on!)")
     parser.add_argument("--son-demo",choices=("avec","sans"),default="avec",help="Son de la boucle de présentation")
     parser.add_argument("--inspecter-wl6",action="store_true",help="Inventaire des 60 cartes WL6 sans conversion")
     parser.add_argument("--episode",type=int,choices=range(1,7),help="Filtre du rapport WL6")
@@ -70,7 +71,7 @@ def main():
             shutil.copyfile(ROOT/("moteur-aes" if args.systeme=="aes" else "moteur")/name,w/name)
         print("Conversion des palettes, des sprites et des textures des dix niveaux et de l’audio…",flush=True)
         env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1",TMPDIR=work,TMP=work,TEMP=work)
-        subprocess.run([sys.executable,"-B",str(ROOT/"outils"/"pack.py"),"source.zip",str(args.vies),"1" if args.difficulte=="difficile" else "0","1" if args.son_demo=="sans" else "0",args.systeme],cwd=w,env=env,check=True)
+        subprocess.run([sys.executable,"-B",str(ROOT/"outils"/"pack.py"),"source.zip",str(args.vies),str(DIFFICULTES.index(args.difficulte)),"1" if args.son_demo=="sans" else "0",args.systeme],cwd=w,env=env,check=True)
         report=json.loads((w/"graphismes.json").read_text())
         report.pop("source",None)
         report["fichiers"]=REQUIRED
