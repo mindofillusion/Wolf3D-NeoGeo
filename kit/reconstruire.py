@@ -14,17 +14,19 @@ P44 = "772f776cbb0d59d0a03d11586e7d92447ad3c5ec3e69e1e4fd8255229f22b9f2"
 
 P45 = "6bb3f7e01e77f65a7189a2a4441dd9421fd69a2e041aa7bc95e1779c8dae4ca7"
 
+AES = "762ce92e3232ffc247ffb145456f53d7a55e383ed97765d9acb02d2cf9592093"
+
 def reconstruire(source, sortie):
-    moteur = Path(__file__).parent / "moteur"
+    rom = bytearray(source.read_bytes())
+    base = sha256(rom).hexdigest()
+    if base not in (R32, P44, P45, AES):
+        raise ValueError("Il faut une P45 AES ou une MVS P45, P44 ou R32 avec les réglages par défaut")
+    cible = AES if base == AES else P45
+    moteur = Path(__file__).parent / ("moteur-aes" if cible == AES else "moteur")
     start = (moteur / "start.bin").read_bytes()
     rust = (moteur / "rust.bin").read_bytes()
     if len(start) > 4096 or len(rust) > 61440:
         raise ValueError("Programme trop grand pour la zone de code de P1")
-
-    rom = bytearray(source.read_bytes())
-    base = sha256(rom).hexdigest()
-    if base not in (R32, P44, P45):
-        raise ValueError("Il faut la cartouche P45, P44 ou R32 avec les réglages par défaut")
 
     # Même mise en page et mêmes options MVS que dans outils/pack.py.
     code = bytearray(start.ljust(4096, b"\0") + rust.ljust(61440, b"\0"))
@@ -50,11 +52,11 @@ def reconstruire(source, sortie):
     if not 0 < len(pilote) <= 0x700 <= taille_m:
         raise ValueError("Taille du pilote Z80 incompatible")
     rom[debut:debut + len(pilote)] = pilote
-    if sha256(rom).hexdigest() != P45:
+    if sha256(rom).hexdigest() != cible:
         raise ValueError("Le moteur ne reproduit pas la P45 validée")
     with sortie.open("xb") as fichier:
         fichier.write(rom)
-    print("Wolf3D-NeoGeo P45 · SHA-256", P45)
+    print("Wolf3D-NeoGeo P45", "AES" if cible == AES else "MVS", "· SHA-256", cible)
 
 
 if __name__ == "__main__":

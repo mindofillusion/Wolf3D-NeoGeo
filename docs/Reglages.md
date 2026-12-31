@@ -1,6 +1,8 @@
 # Wolf3D-NeoGeo P45 · Réglages de la borne
 
-**Pour la ROM prête à jouer**, choisir le mode **MVS (Arcade)**. Les réglages se trouvent dans le BIOS de la borne. Le bouton B de l’accueil affiche les commandes du jeu.
+Pour la version de salon, consulter le [guide AES](Salon.md).
+
+**Pour la ROM MVS**, choisir le mode **MVS (Arcade)**. Les réglages se trouvent dans le BIOS de la borne. Le bouton B de l’accueil affiche les commandes du jeu.
 
 ## 1. Ouvrir le menu de réglage
 

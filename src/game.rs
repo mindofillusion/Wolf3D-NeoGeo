@@ -109,10 +109,12 @@ static PROFILE:Profile=Profile::preset(0);
  }
  // Les options simples suivent les six octets de réglages spéciaux.
  // Les lire une seule fois. La partie et les crédits utilisent le même lot.
+ if cfg!(aes){w(54,3);w(55,2);w(102,0)}else{
  let v=b(0x10fd8a);
  w(54,if v<4{v+2}else{3});
  let hard=b(0x10fd8b);w(55,if hard>1{0}else{hard});
- w(102,if b(0x10fd8c)==1{1}else{0});w(103,0);w(104,0);
+ w(102,if b(0x10fd8c)==1{1}else{0})}
+ w(103,0);w(104,0);
  w(58,7);w(59,s(57));
  load(0);title();w(0,0x1717);
 }
@@ -331,10 +333,12 @@ const BUSY:i32=0x10b200;
   let id=b(m+5);let kind=if id==2{1}else if id==3{0}else{id-2};
   put(m+6,0);pb(m+5,0);
   let f=b(src+0x9000+j);
-  if (!hard&&f>=16)||s(34)>=120{continue}
+  // Le plan WL1 encode les renforts moyen et difficile par paliers de 16.
+  let skip=if cfg!(aes){f>=if s(55)<2{16}else if s(55)==2{32}else{48}}else{!hard&&f>=16};
+  if skip||s(34)>=120{continue}
   let a=endmob();w(34,s(34)+1);
   put(a,mx(j));put(a+2,my(j));put(a+4,(f&3)<<1);put(a+6,if f&4==0{0}else{1});
-  put(a+8,if kind==1{1}else if kind==2{100}else if kind==3{if hard{1200}else{850}}else{25});put(a+10,0);put(a+12,0);put(a+14,kind);put(a+24,b(src+0xb000+j)&4);put(a+26,b(src+0xa000+j));put(a+28,0);
+  put(a+8,if kind==1{1}else if kind==2{100}else if kind==3{if cfg!(aes){850+mul(s(55),100)+if s(55)==3{50}else{0}}else if hard{1200}else{850}}else{25});put(a+10,0);put(a+12,0);put(a+14,kind);put(a+24,b(src+0xb000+j)&4);put(a+26,b(src+0xa000+j));put(a+28,0);
   put(a+16,j);put(a+18,0);put(a+20,0);put(a+22,0);pb(BUSY+j,1)
  }
  pet()

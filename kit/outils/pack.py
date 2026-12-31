@@ -484,9 +484,13 @@ def overlay_palette(cols):
 arcade_tiles(fix,overlay_palette)
 
 Path('walls.raw').write_bytes(c)
-compact=bytearray(s[:512*64])
+aes=len(sys.argv)>5 and sys.argv[5]=="aes"
+# Sur AES, dédupliquer aussi les portraits du HUD via la table mapped().
+first=256 if aes else 512
+if aes and any(p[0x1e0200:0x1e0400]):raise ValueError("Table FIX des portraits occupée")
+compact=bytearray(s[:first*64])
 unique_fix={}
-for i in range(512,8500):
+for i in range(first,8500):
  raw=bytes(s[i*64:(i+1)*64])
  if raw not in unique_fix:
   unique_fix[raw]=len(compact)//64;compact.extend(raw)
@@ -496,7 +500,7 @@ for i in range(512,8500):
   j=i-4700
   struct.pack_into('>H',p,0x1d0000+j*2,idx|((13+(j//256)%3)<<12))
 import accueil
-accueil.render(r,p,compact,unique_fix)
+accueil.render(r,p,compact,unique_fix,aes)
 print("FIX",len(compact)//64,flush=True)
 if len(compact)>4096*64:raise ValueError("FIX")
 s=compact.ljust(4096*64,bytes(1))

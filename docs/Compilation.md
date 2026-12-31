@@ -1,8 +1,8 @@
 # Construire et vérifier la P45
 
-La P45 remplace le pilote Z80 de la P44. Les composants du programme 68000 et les ressources du jeu sont inchangés. Voir [le bilan audio](Audio-P45.md).
+La P45 MVS remplace le pilote Z80 de la P44. Les composants du programme 68000 et les ressources du jeu sont inchangés. Voir [le bilan audio](Audio-P45.md).
 
-- Pour jouer, ouvrir la P45 dans Geolith en mode MVS avec son propre BIOS.
+- Pour jouer, ouvrir la ROM [AES](Salon.md) ou [MVS](Reglages.md) dans Geolith avec le BIOS correspondant.
 - Pour fabriquer une ROM personnalisée, suivre la [notice du kit](../kit/LISEZ-MOI.md) avec les neuf fichiers WL1 de la démo.
 - Pour reconstruire depuis la [cartouche P44](https://github.com/mindofillusion/Wolf3D-NeoGeo/releases/download/p44/Wolf3D-NeoGeo.neo), utiliser le kit compilé P45 ou compiler les cinq composants comme suit.
 
@@ -22,9 +22,10 @@ Depuis la racine du jeu, dans une copie neuve, préparer l’environnement et fi
     export CORE_RS=/chemin/rustc-1.85.1/library/core/src/lib.rs
     export BUILTINS_RS=/chemin/compiler_builtins-0.1.139/src/lib.rs
     bash metadata.sh
-    bash compiler.sh
+    bash compiler.sh mvs
+    bash compiler.sh aes
 
-Le profil charge les options et le compilateur de la copie IR68 désignée. Utiliser uniquement une copie de confiance. La révision figée précède deux ajouts présents dans le dépôt du jeu. Le script prend donc localement [la politique de cadence](../ir68/ir68_fps/cadence.rs) et [l’audit VRAM](../ir68/ir68_codegen/vram68.md). Le compilateur produit un dossier build/p44.* distinct et actualise kit/moteur/ avec start.bin, rust.bin, angles.bin, center.bin et mute.bin. Ce dernier nom historique désigne le pilote sonore Z80. La construction de référence a reproduit les cinq fichiers à l’identique. Le rapport [vram32.json](mesures/p44/vram32.json) couvre 590 sites du programme et deux du démarrage.
+Le profil charge les options et le compilateur de la copie IR68 désignée. Utiliser uniquement une copie de confiance. La révision figée précède deux ajouts présents dans le dépôt du jeu. Le script prend donc localement [la politique de cadence](../ir68/ir68_fps/cadence.rs) et [l’audit VRAM](../ir68/ir68_codegen/vram68.md). Le compilateur produit un dossier build/p45.* distinct et actualise kit/moteur/ (MVS par défaut) ou kit/moteur-aes/ (AES) avec start.bin, rust.bin, angles.bin, center.bin et mute.bin. Ce dernier nom historique désigne le pilote sonore Z80. La construction de référence a reproduit les cinq fichiers à l’identique. Chacun des audits [MVS](mesures/p45/vram-mvs.json) et [AES](mesures/p45/vram-aes.json) couvre 590 sites du programme et deux du démarrage.
 
 ## Fabriquer la cartouche
 
@@ -33,11 +34,15 @@ Avec la démo DOS compatible, choisir une destination neuve.
     python kit/importer.py /chemin/wolf3dsw.zip --verifier
     python kit/importer.py /chemin/wolf3dsw.zip --sortie sortie-p45
     python verifier.py sortie-p45/Wolf3D-NeoGeo.neo
+    python kit/importer.py /chemin/wolf3dsw.zip --systeme aes --sortie sortie-aes
+    python verifier.py --aes sortie-aes/Wolf3D-NeoGeo.neo
 
-Pour mettre à jour le programme et le pilote Z80, utiliser la P44, la P45 ou la R32 de référence avec les options par défaut.
+Pour mettre à jour le programme et le pilote Z80, utiliser une MVS P44, P45 ou R32 de référence avec les options par défaut, ou la P45 AES pour reconstruire une AES. Le script détecte le système par empreinte. Pour passer de MVS à AES, réimporter la démo car la couche FIX change.
 
     python kit/reconstruire.py /chemin/Wolf3D-NeoGeo.neo copie-P45.neo
     python verifier.py copie-P45.neo
+    python kit/reconstruire.py Wolf3D-NeoGeo-P45-AES.neo copie-AES.neo
+    python verifier.py --aes copie-AES.neo
 
 Le vérificateur de publication contrôle l’en-tête, les tailles, les 64 Mio de graphismes et le SHA-256 complet. Une configuration personnalisée change volontairement cette dernière empreinte. L’option --p44 conserve la vérification de la version précédente. Les options --r31 et --ir68 vérifient respectivement la R31 originale et sa variante consolidée. Leur [guide historique](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/dcf212c29ee6a12286385afce0a96c7952908837/docs/Compilation.md) reste disponible.
 

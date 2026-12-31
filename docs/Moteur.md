@@ -1,4 +1,8 @@
-# Du moteur R31 à la P44
+# Wolf3D-NeoGeo P45 · Moteur
+
+La P45 ajoute la [sélection sur AES](Salon.md) et agrandit la [file sonore du Z80](Audio-P45.md) sur les deux machines. Le moteur de rendu de la P44 reste commun. Voir les [contrôles des deux variantes](Validation.md).
+
+## Historique de la R31 à la P44
 
 La P44 conserve les dix cartes et les commandes de l’épisode WL1. Les anciennes [sources de la R31 IR68](https://github.com/mindofillusion/Wolf3D-NeoGeo/tree/dcf212c29ee6a12286385afce0a96c7952908837) restent disponibles, avec leur documentation.
 

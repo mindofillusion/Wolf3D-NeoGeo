@@ -39,6 +39,8 @@ Dans ce rejeu les dates suffisent à expliquer le résidu. Cette expérience ne 
 
 [Empreintes et compteurs](mesures/p45/synthese.json) · [19 séquences](mesures/p45/ecarts.csv) · [Charge P44](mesures/p45/p44-charge.csv) · [Charge P45](mesures/p45/p45-charge.csv)
 
-ROM P45 de référence avec les réglages par défaut
+ROM P45 MVS de référence avec les réglages par défaut
 
     6bb3f7e01e77f65a7189a2a4441dd9421fd69a2e041aa7bc95e1779c8dae4ca7
+
+Le même pilote équipe la [version de salon](Salon.md). Les mesures audio détaillées ci-dessus ont été effectuées sous BIOS MVS. La [modification IR68](https://github.com/mindofillusion/ir68/pull/9) porte sur le pilote Z80. Le compilateur reste inchangé pour cette mise à jour.
