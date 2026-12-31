@@ -1,0 +1,660 @@
+{
+  "publie-mvs": {
+    "module": "build/p45.IsQD1jXo/bool68.py",
+    "avant": "7fb98fc59030b51c877c6b35a13e97123ad35ec97316a609911f30b8fd85c21e",
+    "sites": [],
+    "applique": 0,
+    "hashes": {
+      "assemble.s": "769d743f9c5b566ba2d474b39179ff427bc2f4bcd8f3047a1547823e206f2430",
+      "game.o": "5991d817eaaa0497a88599bdbb9203f59b084e239a85717672cabadfb5e4b0e0",
+      "game.elf": "f71109c82cd52948ac2db2b547deb1a96750a54a589a2449b1e1b4bbb1def912",
+      "rust.bin": "8cf4d70b9795d92a57604e8667a2b5676e6d710ce666e080cc56abb8d590ed91",
+      "start.bin": "7009e71895fbff47cbdba64e89a29136c06f57976b5bef5268b77b32cf1b3e82",
+      "center.bin": "31027d185a1038b080c4da0d26c9020d0312f5911fd9985c06b5b35e4428bffd",
+      "angles.bin": "b63ccb0e40374e7024cb96188ebe5c4fab4ae4b05e5adc25793e5082243c67b5",
+      "mute.bin": "152fe4aedf6f25aed9a50dfc8cfe6ad3d784398ae717349ff4ba96146b9ec614",
+      "mvs.neo": "a52cff43db5d92aad97e8efae9585ae66425b4060f1ef98e90e221413ab7c6e7"
+    },
+    "sections": [
+      [
+        ".text",
+        4096,
+        53900,
+        "8cf4d70b9795d92a57604e8667a2b5676e6d710ce666e080cc56abb8d590ed91"
+      ]
+    ],
+    "vram": [
+      688,
+      2
+    ],
+    "identique_p49": true,
+    "moduleB": "build/p45.JWjFPdG5/bool68.py",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "6b1f035099dcf089900dd8936598e6b984cd588759e26e0604a24412fca27c71",
+        "autorise": true
+      },
+      "libir68_3d.rlib": {
+        "sha256": "8ee4f45b1576d893bcc6abfc3799215f7fe1c297c35a0ba44e460e10f4047a94",
+        "autorise": true
+      }
+    },
+    "rejeux": {
+      "rotation": {
+        "balayages": 720,
+        "angles": 64,
+        "portes": 0,
+        "proche": 0,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 0,
+        "image": "f11688c4bb52c6784a93daf8cca04cf0a789a46b7b29eba9157e2dd9c1cea563",
+        "ecarts_image": 0,
+        "ram": "def48621abddf8a0df8b20777b31505dcdf8f3fb7936c8b0f665d2910eaa6a88",
+        "ecarts_ram": 0
+      },
+      "proche": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 71,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 500,
+        "image": "fa0813c4f7dafa1f3fe5f3528b2e5586c9bd9d8f28a1d1ec07cb32eab7fbe831",
+        "ecarts_image": 0,
+        "ram": "330921a8ed0737941e99b4718081312e8dd08dccd42d7d2e4defe71a3aa75693",
+        "ecarts_ram": 0
+      },
+      "groupe": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 66,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 1000,
+        "image": "e654189b7ce00cd44e0bcc1d75f027b45de4ab9dffcf7ece89844b209a2e8ecc",
+        "ecarts_image": 0,
+        "ram": "5bc55b57e629c8e4f1cded0afe2f2d97241156e828400a288b3b4b3168f374a1",
+        "ecarts_ram": 0
+      },
+      "entree": {
+        "balayages": 5000,
+        "angles": 64,
+        "portes": 1165,
+        "proche": 50,
+        "cartes": [
+          0,
+          9
+        ],
+        "etat_final": 0,
+        "score": 700,
+        "image": "301dd9f01ef2af53226338adf8f53e3024b8af58b2b54b7dd51f011614343fe9",
+        "ecarts_image": 0,
+        "ram": "c695af3c7494b1e0043c87ce2784e93ae3f777add0fd0fd78ee1baec82280750",
+        "ecarts_ram": 0
+      }
+    }
+  },
+  "publie-aes": {
+    "module": "build/p45.uAGvytsG/bool68.py",
+    "avant": "4b2c375a44009a9d07e2736607f54d31bdf891244e51305d01188b5d9ad9ec9a",
+    "sites": [],
+    "applique": 0,
+    "hashes": {
+      "assemble.s": "7a6d0978d875e0085887611fab4daa7b19880ef2bdb8348d593bc995e605718f",
+      "game.o": "892709645824ff668f4485b7771d23bf9b39fa9572356e2e1237604d039b7b39",
+      "game.elf": "e06e54f2c232c5d23cad93faf09f27677945526dcf9cc026bf889d7dae97809a",
+      "rust.bin": "9cab290e26a0157812d420346bc077e6dff1716a3d5398b7aabc4d06d874c961",
+      "start.bin": "d33d09b28637c61eb884c580f9ed0268925c55a392ae80d364de410783867288",
+      "center.bin": "31027d185a1038b080c4da0d26c9020d0312f5911fd9985c06b5b35e4428bffd",
+      "angles.bin": "b63ccb0e40374e7024cb96188ebe5c4fab4ae4b05e5adc25793e5082243c67b5",
+      "mute.bin": "152fe4aedf6f25aed9a50dfc8cfe6ad3d784398ae717349ff4ba96146b9ec614",
+      "aes.neo": "16b01d19eb9fc7a48c4d78b81229179210224defc545800ce02a752b1cd05b52"
+    },
+    "sections": [
+      [
+        ".text",
+        4096,
+        53780,
+        "9cab290e26a0157812d420346bc077e6dff1716a3d5398b7aabc4d06d874c961"
+      ]
+    ],
+    "vram": [
+      688,
+      2
+    ],
+    "identique_p49": true,
+    "moduleB": "build/p45.Nqza02gZ/bool68.py",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "6b1f035099dcf089900dd8936598e6b984cd588759e26e0604a24412fca27c71",
+        "autorise": true
+      },
+      "libir68_3d.rlib": {
+        "sha256": "8ee4f45b1576d893bcc6abfc3799215f7fe1c297c35a0ba44e460e10f4047a94",
+        "autorise": true
+      }
+    },
+    "rejeux": {
+      "rotation": {
+        "balayages": 720,
+        "angles": 64,
+        "portes": 0,
+        "proche": 0,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 0,
+        "image": "f11688c4bb52c6784a93daf8cca04cf0a789a46b7b29eba9157e2dd9c1cea563",
+        "ecarts_image": 0,
+        "ram": "3e37d8689323518c693285e0b6a997d6246c5767d20c51022b966322e2c53807",
+        "ecarts_ram": 0
+      },
+      "proche": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 71,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 500,
+        "image": "4b91f59be98d33e7d7d95721dc978801d24a69b03a67d7d91fc1d040e0f86bbe",
+        "ecarts_image": 0,
+        "ram": "c68825cdbf2e125e71a74e3d2ddc6592b097c9310154149e1727349fdfe39d20",
+        "ecarts_ram": 0
+      },
+      "groupe": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 66,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 1000,
+        "image": "4688f8f7e78777c465cae5963a9447fce092819a788c71cb56d69260aba5a2c0",
+        "ecarts_image": 0,
+        "ram": "97aa46414408f50c3a3e8af869f0dc1af7656ea4135933cfa341f8eb10c527e8",
+        "ecarts_ram": 0
+      },
+      "entree": {
+        "balayages": 5000,
+        "angles": 64,
+        "portes": 1165,
+        "proche": 50,
+        "cartes": [
+          0,
+          9
+        ],
+        "etat_final": 0,
+        "score": 700,
+        "image": "f246a33af6514bab9760afa4e0da847b56f468546f1cff3ae56db61243b674af",
+        "ecarts_image": 0,
+        "ram": "811a9672a2bedbf1b426e0c65992e3b9ec96de4acd519776d7fd7d4869583821",
+        "ecarts_ram": 0
+      }
+    }
+  },
+  "embarque-mvs": {
+    "module": "build/p45.RX6gVunP/bool68.py",
+    "avant": "91a2186430a35d3f1b7bb083273b223952532bed68342de83322f92c9233db30",
+    "sites": [],
+    "applique": 0,
+    "hashes": {
+      "assemble.s": "3860275b1d96ec81946a7a15ccb2edd1df37d6dc2dda403e56a6a1258bf60ae9",
+      "game.o": "2a803449ef814ef200f480c2e85f5b490ac303254806ce8b334b65d5636e062c",
+      "game.elf": "8f4288624bf790068f4004712420a605dad7ea405f420f0594dcac72bc1be461",
+      "rust.bin": "7fb4ddc189f9eda9f7e47b46fffe933ceb2c80656b0a100195c93565219532fd",
+      "start.bin": "9466f3bbda3705fc58cc7fead00cb2be3e13239f3fea23e0129c64b5aa1c50f3",
+      "center.bin": "31027d185a1038b080c4da0d26c9020d0312f5911fd9985c06b5b35e4428bffd",
+      "angles.bin": "b63ccb0e40374e7024cb96188ebe5c4fab4ae4b05e5adc25793e5082243c67b5",
+      "mute.bin": "152fe4aedf6f25aed9a50dfc8cfe6ad3d784398ae717349ff4ba96146b9ec614",
+      "mvs.neo": "7e1073cd0a1e8ff9ab892e419557a374179338baeca60314a7ad5dd05145d0ca"
+    },
+    "sections": [
+      [
+        ".text",
+        4096,
+        53876,
+        "7fb4ddc189f9eda9f7e47b46fffe933ceb2c80656b0a100195c93565219532fd"
+      ]
+    ],
+    "vram": [
+      688,
+      2
+    ],
+    "identique_p49": false,
+    "moduleB": "build/p45.yTwzWqFx/bool68.py",
+    "objets_rust": {},
+    "rejeux": {
+      "rotation": {
+        "balayages": 720,
+        "angles": 64,
+        "portes": 0,
+        "proche": 0,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 0,
+        "image": "f11688c4bb52c6784a93daf8cca04cf0a789a46b7b29eba9157e2dd9c1cea563",
+        "ecarts_image": 0,
+        "ram": "7e169b454c2856de3271db786204570729801e8de8e03edf19e4a4389f735800",
+        "ecarts_ram": 0
+      },
+      "proche": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 71,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 500,
+        "image": "a52044875d025ae05f0632b1430f88b2576f08444d032f492ec01fce4b84dc4d",
+        "ecarts_image": 0,
+        "ram": "bf2dd84a718567ba6aff4cad5776e5ac57f16e366562fd0eb244fdf1c9555561",
+        "ecarts_ram": 0
+      },
+      "groupe": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 66,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 1000,
+        "image": "a0fb2a825da4aac1f80b4a2a38851a9ee3fb45229d80416b9933d099dee57dbd",
+        "ecarts_image": 0,
+        "ram": "a224a2371cf544639361149cca690a523bb970c75e73a84735ddc8de6e42a9f1",
+        "ecarts_ram": 0
+      },
+      "entree": {
+        "balayages": 5000,
+        "angles": 64,
+        "portes": 1165,
+        "proche": 50,
+        "cartes": [
+          0,
+          9
+        ],
+        "etat_final": 0,
+        "score": 700,
+        "image": "315f7e9857107b4f356eb58704cbd89268eb965b71207a9fc16eb059eda2eff5",
+        "ecarts_image": 0,
+        "ram": "c3a86a597332bdc1191f9689ebf52f73bf8a986897ad65f3c938ebc58913cbd3",
+        "ecarts_ram": 0
+      }
+    }
+  },
+  "embarque-aes": {
+    "module": "build/p45.o2Vx8ztc/bool68.py",
+    "avant": "d46eb05dee0d29d94b71639be34117e1139e34e029862a1fb1b2dc9b6bfc8f37",
+    "sites": [],
+    "applique": 0,
+    "hashes": {
+      "assemble.s": "395bbfbf97928f1958c501be3fe5861d0502933e112a06ae27524121f2c61ea9",
+      "game.o": "539df7803ca6b4dce5383edae8f5182eb7af0b3dc4b000bd0b3750318e09f53e",
+      "game.elf": "30c30c64ecce66284f8015bea2373f9ad1c9eaca2f7a0f659ade3f9158b394ec",
+      "rust.bin": "b0e43bfba24b2267e43ff8d8594e61df61bfd969a077d26419f6bc2027442b0a",
+      "start.bin": "e6a44c9822dad0ad74bc92c476b13cf43ab18b849b6bbb80aeab74f880e0510b",
+      "center.bin": "31027d185a1038b080c4da0d26c9020d0312f5911fd9985c06b5b35e4428bffd",
+      "angles.bin": "b63ccb0e40374e7024cb96188ebe5c4fab4ae4b05e5adc25793e5082243c67b5",
+      "mute.bin": "152fe4aedf6f25aed9a50dfc8cfe6ad3d784398ae717349ff4ba96146b9ec614",
+      "aes.neo": "533881f5f2307a23f1a31f8f730945a96c0825e7546d33d6063898974fb811cf"
+    },
+    "sections": [
+      [
+        ".text",
+        4096,
+        53756,
+        "b0e43bfba24b2267e43ff8d8594e61df61bfd969a077d26419f6bc2027442b0a"
+      ]
+    ],
+    "vram": [
+      688,
+      2
+    ],
+    "identique_p49": false,
+    "moduleB": "build/p45.61JArMti/bool68.py",
+    "objets_rust": {},
+    "rejeux": {
+      "rotation": {
+        "balayages": 720,
+        "angles": 64,
+        "portes": 0,
+        "proche": 0,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 0,
+        "image": "f11688c4bb52c6784a93daf8cca04cf0a789a46b7b29eba9157e2dd9c1cea563",
+        "ecarts_image": 0,
+        "ram": "a99f3954976a74e442d0e68c38a17d9103d7b69af3eb850ba6443b8d10f38298",
+        "ecarts_ram": 0
+      },
+      "proche": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 71,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 500,
+        "image": "89438e090cbf109fb4baefd23a2908dc1bdf61c5600776bccde9861a285f910e",
+        "ecarts_image": 0,
+        "ram": "40250c7af30f9152c615e4fc71378ef59a3294cfb8c5dee1d08a7d02ecc3e23e",
+        "ecarts_ram": 0
+      },
+      "groupe": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 66,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 1000,
+        "image": "e9d79e05b3d749fabad3c5729e7f73f424e71b40d3dd80879285ec5a6b3765ac",
+        "ecarts_image": 0,
+        "ram": "eae983b95d5812eeca67a6df42c435e00171ad83f8d9ea0fac7675345902174f",
+        "ecarts_ram": 0
+      },
+      "entree": {
+        "balayages": 5000,
+        "angles": 64,
+        "portes": 1165,
+        "proche": 50,
+        "cartes": [
+          0,
+          9
+        ],
+        "etat_final": 0,
+        "score": 700,
+        "image": "07e09d693a49cc5728419ccbe4b1085e39c757af49a9caf50824bdb174a199de",
+        "ecarts_image": 0,
+        "ram": "aeed10cd7d59fba580abb2734f9ba54c645f7b961f4bec162109a5564316457a",
+        "ecarts_ram": 0
+      }
+    }
+  },
+  "mixte-mvs": {
+    "module": "build/p45.FUGs65Ls/bool68.py",
+    "avant": "7fb98fc59030b51c877c6b35a13e97123ad35ec97316a609911f30b8fd85c21e",
+    "sites": [],
+    "applique": 0,
+    "hashes": {
+      "assemble.s": "769d743f9c5b566ba2d474b39179ff427bc2f4bcd8f3047a1547823e206f2430",
+      "game.o": "5991d817eaaa0497a88599bdbb9203f59b084e239a85717672cabadfb5e4b0e0",
+      "game.elf": "f71109c82cd52948ac2db2b547deb1a96750a54a589a2449b1e1b4bbb1def912",
+      "rust.bin": "8cf4d70b9795d92a57604e8667a2b5676e6d710ce666e080cc56abb8d590ed91",
+      "start.bin": "7009e71895fbff47cbdba64e89a29136c06f57976b5bef5268b77b32cf1b3e82",
+      "center.bin": "31027d185a1038b080c4da0d26c9020d0312f5911fd9985c06b5b35e4428bffd",
+      "angles.bin": "b63ccb0e40374e7024cb96188ebe5c4fab4ae4b05e5adc25793e5082243c67b5",
+      "mute.bin": "152fe4aedf6f25aed9a50dfc8cfe6ad3d784398ae717349ff4ba96146b9ec614",
+      "mvs.neo": "a52cff43db5d92aad97e8efae9585ae66425b4060f1ef98e90e221413ab7c6e7"
+    },
+    "sections": [
+      [
+        ".text",
+        4096,
+        53900,
+        "8cf4d70b9795d92a57604e8667a2b5676e6d710ce666e080cc56abb8d590ed91"
+      ]
+    ],
+    "vram": [
+      688,
+      2
+    ],
+    "identique_p49": true,
+    "moduleB": "build/p45.NEgoBCj8/bool68.py",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "6b1f035099dcf089900dd8936598e6b984cd588759e26e0604a24412fca27c71",
+        "autorise": true
+      },
+      "libir68_3d.rlib": {
+        "sha256": "8ee4f45b1576d893bcc6abfc3799215f7fe1c297c35a0ba44e460e10f4047a94",
+        "autorise": true
+      }
+    },
+    "rejeux": {
+      "rotation": {
+        "balayages": 720,
+        "angles": 64,
+        "portes": 0,
+        "proche": 0,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 0,
+        "image": "f11688c4bb52c6784a93daf8cca04cf0a789a46b7b29eba9157e2dd9c1cea563",
+        "ecarts_image": 0,
+        "ram": "def48621abddf8a0df8b20777b31505dcdf8f3fb7936c8b0f665d2910eaa6a88",
+        "ecarts_ram": 0
+      },
+      "proche": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 71,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 500,
+        "image": "fa0813c4f7dafa1f3fe5f3528b2e5586c9bd9d8f28a1d1ec07cb32eab7fbe831",
+        "ecarts_image": 0,
+        "ram": "330921a8ed0737941e99b4718081312e8dd08dccd42d7d2e4defe71a3aa75693",
+        "ecarts_ram": 0
+      },
+      "groupe": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 66,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 1000,
+        "image": "e654189b7ce00cd44e0bcc1d75f027b45de4ab9dffcf7ece89844b209a2e8ecc",
+        "ecarts_image": 0,
+        "ram": "5bc55b57e629c8e4f1cded0afe2f2d97241156e828400a288b3b4b3168f374a1",
+        "ecarts_ram": 0
+      },
+      "entree": {
+        "balayages": 5000,
+        "angles": 64,
+        "portes": 1165,
+        "proche": 50,
+        "cartes": [
+          0,
+          9
+        ],
+        "etat_final": 0,
+        "score": 700,
+        "image": "301dd9f01ef2af53226338adf8f53e3024b8af58b2b54b7dd51f011614343fe9",
+        "ecarts_image": 0,
+        "ram": "c695af3c7494b1e0043c87ce2784e93ae3f777add0fd0fd78ee1baec82280750",
+        "ecarts_ram": 0
+      }
+    }
+  },
+  "mixte-aes": {
+    "module": "build/p45.eRxJBXYc/bool68.py",
+    "avant": "4b2c375a44009a9d07e2736607f54d31bdf891244e51305d01188b5d9ad9ec9a",
+    "sites": [],
+    "applique": 0,
+    "hashes": {
+      "assemble.s": "7a6d0978d875e0085887611fab4daa7b19880ef2bdb8348d593bc995e605718f",
+      "game.o": "892709645824ff668f4485b7771d23bf9b39fa9572356e2e1237604d039b7b39",
+      "game.elf": "e06e54f2c232c5d23cad93faf09f27677945526dcf9cc026bf889d7dae97809a",
+      "rust.bin": "9cab290e26a0157812d420346bc077e6dff1716a3d5398b7aabc4d06d874c961",
+      "start.bin": "d33d09b28637c61eb884c580f9ed0268925c55a392ae80d364de410783867288",
+      "center.bin": "31027d185a1038b080c4da0d26c9020d0312f5911fd9985c06b5b35e4428bffd",
+      "angles.bin": "b63ccb0e40374e7024cb96188ebe5c4fab4ae4b05e5adc25793e5082243c67b5",
+      "mute.bin": "152fe4aedf6f25aed9a50dfc8cfe6ad3d784398ae717349ff4ba96146b9ec614",
+      "aes.neo": "16b01d19eb9fc7a48c4d78b81229179210224defc545800ce02a752b1cd05b52"
+    },
+    "sections": [
+      [
+        ".text",
+        4096,
+        53780,
+        "9cab290e26a0157812d420346bc077e6dff1716a3d5398b7aabc4d06d874c961"
+      ]
+    ],
+    "vram": [
+      688,
+      2
+    ],
+    "identique_p49": true,
+    "moduleB": "build/p45.O59wQBtn/bool68.py",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "6b1f035099dcf089900dd8936598e6b984cd588759e26e0604a24412fca27c71",
+        "autorise": true
+      },
+      "libir68_3d.rlib": {
+        "sha256": "8ee4f45b1576d893bcc6abfc3799215f7fe1c297c35a0ba44e460e10f4047a94",
+        "autorise": true
+      }
+    },
+    "rejeux": {
+      "rotation": {
+        "balayages": 720,
+        "angles": 64,
+        "portes": 0,
+        "proche": 0,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 0,
+        "image": "f11688c4bb52c6784a93daf8cca04cf0a789a46b7b29eba9157e2dd9c1cea563",
+        "ecarts_image": 0,
+        "ram": "3e37d8689323518c693285e0b6a997d6246c5767d20c51022b966322e2c53807",
+        "ecarts_ram": 0
+      },
+      "proche": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 71,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 500,
+        "image": "4b91f59be98d33e7d7d95721dc978801d24a69b03a67d7d91fc1d040e0f86bbe",
+        "ecarts_image": 0,
+        "ram": "c68825cdbf2e125e71a74e3d2ddc6592b097c9310154149e1727349fdfe39d20",
+        "ecarts_ram": 0
+      },
+      "groupe": {
+        "balayages": 240,
+        "angles": 7,
+        "portes": 0,
+        "proche": 66,
+        "cartes": [
+          0
+        ],
+        "etat_final": 0,
+        "score": 1000,
+        "image": "4688f8f7e78777c465cae5963a9447fce092819a788c71cb56d69260aba5a2c0",
+        "ecarts_image": 0,
+        "ram": "97aa46414408f50c3a3e8af869f0dc1af7656ea4135933cfa341f8eb10c527e8",
+        "ecarts_ram": 0
+      },
+      "entree": {
+        "balayages": 5000,
+        "angles": 64,
+        "portes": 1165,
+        "proche": 50,
+        "cartes": [
+          0,
+          9
+        ],
+        "etat_final": 0,
+        "score": 700,
+        "image": "f246a33af6514bab9760afa4e0da847b56f468546f1cff3ae56db61243b674af",
+        "ecarts_image": 0,
+        "ram": "811a9672a2bedbf1b426e0c65992e3b9ec96de4acd519776d7fd7d4869583821",
+        "ecarts_ram": 0
+      }
+    }
+  },
+  "atelier34-mvs": {
+    "refus": "467c652a90f6e85ba0e3b1252d973c4a471474dff31eed102f99a4a149138ae0",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "467c652a90f6e85ba0e3b1252d973c4a471474dff31eed102f99a4a149138ae0",
+        "autorise": false
+      },
+      "libir68_3d.rlib": {
+        "sha256": "5a12bf799a55bd5562326d79589293d8cd5ac0c932815964dba8a638f705ed2b",
+        "autorise": false
+      }
+    }
+  },
+  "atelier34-aes": {
+    "refus": "467c652a90f6e85ba0e3b1252d973c4a471474dff31eed102f99a4a149138ae0",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "467c652a90f6e85ba0e3b1252d973c4a471474dff31eed102f99a4a149138ae0",
+        "autorise": false
+      },
+      "libir68_3d.rlib": {
+        "sha256": "5a12bf799a55bd5562326d79589293d8cd5ac0c932815964dba8a638f705ed2b",
+        "autorise": false
+      }
+    }
+  },
+  "public-mvs": {
+    "refus": "6635be271f9a485077040ee7780753ef25ac7b0749d8a7547f2d211640b1c330",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "6635be271f9a485077040ee7780753ef25ac7b0749d8a7547f2d211640b1c330",
+        "autorise": false
+      },
+      "libir68_3d.rlib": {
+        "sha256": "af89669364c0cdd427bad6b0b17cb77016c8891a6a7ea403a3d803340f376c26",
+        "autorise": false
+      }
+    }
+  },
+  "public-aes": {
+    "refus": "6635be271f9a485077040ee7780753ef25ac7b0749d8a7547f2d211640b1c330",
+    "objets_rust": {
+      "libir68_2d.rlib": {
+        "sha256": "6635be271f9a485077040ee7780753ef25ac7b0749d8a7547f2d211640b1c330",
+        "autorise": false
+      },
+      "libir68_3d.rlib": {
+        "sha256": "af89669364c0cdd427bad6b0b17cb77016c8891a6a7ea403a3d803340f376c26",
+        "autorise": false
+      }
+    }
+  }
+}
