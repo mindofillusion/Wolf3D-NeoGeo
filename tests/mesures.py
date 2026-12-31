@@ -1,4 +1,4 @@
-"""Recalcul hors émulateur des intervalles de présentation P46, depuis les traces."""
+"""Recalcul hors émulateur des intervalles de présentation P47, depuis les traces."""
 from collections import Counter,deque
 from pathlib import Path
 import struct,json,hashlib,sys

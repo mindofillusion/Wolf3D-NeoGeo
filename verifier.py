@@ -1,14 +1,14 @@
-"""Contrôler la cartouche P46 du projet avec ses réglages par défaut."""
+"""Contrôler la cartouche P47 du projet avec ses réglages par défaut."""
 import argparse
 import hashlib
 from pathlib import Path
 import struct
 
-from kit.reconstruire import AES, AES45, IR68, R31, P44, P45, P46
+from kit.reconstruire import AES, AES46, P47, AES45, IR68, R31, P44, P45, P46
 C_P44 = "7cabb95a390ae67b9f656c51f81041ecadd29a4fe449c822c01d6b4b3e083fda"
 C_SHA256 = "ac77699b17228d4f873c95285a92aa635431c1d4b28b74bcbc2fdd2a2f047f70"
 
-def verify(path, expected=P46):
+def verify(path, expected=P47):
     with path.open("rb") as stream:
         header = stream.read(4096)
         if len(header) != 4096 or header[:4] != b"NEO\x01" or header[44:57] != b"Wolf3D-NeoGeo":
@@ -17,19 +17,21 @@ def verify(path, expected=P46):
         if sum(sizes)+4096 != path.stat().st_size or sizes[-1] != 64 << 20:
             raise ValueError("Taille de cartouche ou de banque C incorrecte")
         stream.seek(-sizes[-1], 2)
-        if hashlib.file_digest(stream, "sha256").hexdigest() != (C_P44 if expected in (AES, AES45, P44, P45, P46) else C_SHA256):
+        if hashlib.file_digest(stream, "sha256").hexdigest() != (C_P44 if expected in (AES, AES46, P47, AES45, P44, P45, P46) else C_SHA256):
             raise ValueError("Banque C différente de celle de la révision demandée")
         stream.seek(0)
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
-            raise ValueError("La ROM diffère de la version publiée avec les réglages par défaut")
-    label = {AES: "P46 AES", P46: "P46 MVS", AES45: "P45 AES", P45: "P45 MVS", P44: "P44", R31: "R31", IR68: "R31 IR68"}[expected]
+            raise ValueError("La ROM diffère de la version de référence avec les réglages par défaut")
+    label = {AES: "P47 AES", P47: "P47 MVS", AES46: "P46 AES", P46: "P46 MVS", AES45: "P45 AES", P45: "P45 MVS", P44: "P44", R31: "R31", IR68: "R31 IR68"}[expected]
     print(f"Wolf3D-NeoGeo {label} · Banque C de 64 Mio · SHA-256", expected)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom", type=Path)
     variante = parser.add_mutually_exclusive_group()
-    variante.add_argument("--aes", action="store_true", help="Exiger la P46 de salon")
+    variante.add_argument("--aes", action="store_true", help="Exiger la P47 de salon")
+    variante.add_argument("--aes46", action="store_true", help="Exiger la P46 AES")
+    variante.add_argument("--p46", action="store_true", help="Exiger la P46 MVS")
     variante.add_argument("--aes45", action="store_true", help="Exiger la P45 AES")
     variante.add_argument("--p45", action="store_true", help="Exiger la P45 MVS")
     variante.add_argument("--r31", action="store_true", help="Exiger la R31 originale")
@@ -37,6 +39,6 @@ if __name__ == "__main__":
     variante.add_argument("--p44", action="store_true", help="Exiger la P44 originale")
     args = parser.parse_args()
     try:
-        verify(args.rom, AES if args.aes else IR68 if args.ir68 else R31 if args.r31 else P44 if args.p44 else P45 if args.p45 else AES45 if args.aes45 else P46)
+        verify(args.rom, AES if args.aes else IR68 if args.ir68 else R31 if args.r31 else P44 if args.p44 else P45 if args.p45 else AES45 if args.aes45 else AES46 if args.aes46 else P46 if args.p46 else P47)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

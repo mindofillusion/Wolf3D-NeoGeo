@@ -1,4 +1,4 @@
-"""Rejeu P46 par la manette uniquement. Les commandes sont dans l’archive des mesures."""
+"""Rejeu P47 par la manette uniquement. Les commandes sont dans l’archive des mesures."""
 from geolith import aes,level,d,rom,w,state,c
 from pathlib import Path
 import zlib,struct,hashlib

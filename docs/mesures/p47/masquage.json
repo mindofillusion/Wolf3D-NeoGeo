@@ -1,0 +1,13 @@
+{
+  "balayages": 14400,
+  "images": 8457,
+  "bandes_actives": 354629,
+  "bandes_peintes": 334552,
+  "bandes_masquees": 28403,
+  "groupes_peints": 77933,
+  "groupes_masques": 4327,
+  "images_avec_groupe_masque": 3835,
+  "intervalles_trois": 111,
+  "avec_groupe_masque": 27,
+  "avec_bande_masquee": 83
+}

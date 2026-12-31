@@ -292,3 +292,4 @@ pub mod raster;
 pub mod columns_fine;
 pub mod fine_scene;
 pub mod octant;
+pub mod sprite_mask;

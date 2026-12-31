@@ -701,7 +701,8 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
   // Garder le temps de dessiner intégralement un dernier objet et de
   // restituer le rayon central, sinon laisser la page de travail cachée.
   // Échéances de la routine ir68_actor_late à 224 lignes en deçà
-  // de deux cases et 239 lignes au-delà.
+  // de deux cases et 239 lignes au-delà, voire 249 sur la reprise
+  // à distance après une rotation. Validation des axes inchangée.
   if s(120)!=0&&ir68_actor_late(z)!=0{return}
   let cx=rd((at+2) as *const i16) as i32;
   let cell=h(at+4);

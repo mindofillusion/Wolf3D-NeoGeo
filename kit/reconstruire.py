@@ -1,4 +1,4 @@
-"""Réassembler la P46 depuis les cartouches de référence."""
+"""Réassembler la P47 depuis les cartouches de référence."""
 import argparse
 import struct
 from hashlib import sha256
@@ -17,14 +17,17 @@ P45 = "6bb3f7e01e77f65a7189a2a4441dd9421fd69a2e041aa7bc95e1779c8dae4ca7"
 AES45 = "762ce92e3232ffc247ffb145456f53d7a55e383ed97765d9acb02d2cf9592093"
 
 P46 = "b80e217f9d5498e76b95d92870766264cec26d52aec0f93086c51ff9e809a549"
-AES = "8ed3420180b798f9853fa7fe782d71bafa27bacc9ff7e3acb495c3e27a2299b9"
+AES46 = "8ed3420180b798f9853fa7fe782d71bafa27bacc9ff7e3acb495c3e27a2299b9"
+
+P47 = "4c6e364dd927cf4c68ae5f84adc222e98cde74ddea4ba3245d058107935c334b"
+AES = "824ee654e11cac3ca3f34b4848dd4306661a75624393e369df1e1bc924cbe80e"
 
 def reconstruire(source, sortie):
     rom = bytearray(source.read_bytes())
     base = sha256(rom).hexdigest()
-    if base not in (R32, P44, P45, P46, AES45, AES):
-        raise ValueError("Il faut une AES P46 ou P45, ou une MVS P46, P45, P44 ou R32 avec les réglages par défaut")
-    cible = AES if base in (AES45, AES) else P46
+    if base not in (R32, P44, P45, P46, P47, AES45, AES46, AES):
+        raise ValueError("Il faut une AES P47, P46 ou P45, ou une MVS P47, P46, P45, P44 ou R32 avec les réglages par défaut")
+    cible = AES if base in (AES45, AES46, AES) else P47
     moteur = Path(__file__).parent / ("moteur-aes" if cible == AES else "moteur")
     start = (moteur / "start.bin").read_bytes()
     rust = (moteur / "rust.bin").read_bytes()
@@ -56,15 +59,15 @@ def reconstruire(source, sortie):
         raise ValueError("Taille du pilote Z80 incompatible")
     rom[debut:debut + len(pilote)] = pilote
     if sha256(rom).hexdigest() != cible:
-        raise ValueError("Le moteur ne reproduit pas la P46 validée")
+        raise ValueError("Le moteur ne reproduit pas la P47 validée")
     with sortie.open("xb") as fichier:
         fichier.write(rom)
-    print("Wolf3D-NeoGeo P46", "AES" if cible == AES else "MVS", "· SHA-256", cible)
+    print("Wolf3D-NeoGeo P47", "AES" if cible == AES else "MVS", "· SHA-256", cible)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Fichier .neo P46, P45, P44 ou R32 avec réglages par défaut")
+    parser.add_argument("source", type=Path, help="Fichier .neo P47, P46, P45, P44 ou R32 avec réglages par défaut")
     parser.add_argument("sortie", type=Path, help="Nouveau fichier .neo")
     args = parser.parse_args()
     try:

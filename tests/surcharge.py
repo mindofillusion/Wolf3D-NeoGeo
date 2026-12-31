@@ -1,8 +1,8 @@
-"""Scène de surcharge artificielle P46. BIOS en difficulté maximale."""
-from geolith import c, w, d, run as go, level, aes
+"""Scène de surcharge artificielle P47. BIOS en difficulté maximale."""
+from geolith import state, c, w, d, run as go, level, aes
 import struct,sys,json
 from pathlib import Path
-assert not aes and level==3 and len(sys.argv)==4
+assert not aes and level==3 and sys.argv[4:] in ([],["--masques"],["--couper"]) and len(sys.argv)>=4
 seed=int(sys.argv[3])
 def read(a,n):
  return struct.unpack('>'+str(n)+'H',c.string_at(w-528+a,n*2))
@@ -40,11 +40,15 @@ for i in range(count,109):
  a=0xc200+32*i
  if read(a+26,1)[0]==r[j]:write(a+8,0)
  else:setram(0xb200+read(a+16,1)[0],bytes([1]))
+audit=__import__("masquage").start("--couper" in sys.argv) if len(sys.argv)>4 else None
 pages=[]
 for i in range(240):
  sw(6,999)
- q=go(1,(16 if i>=40 else 0)|(4 if (i+6)%24<12 else 8))
+ addr=d.step((16 if i>=40 else 0)|(4 if (i+6)%24<12 else 8),0)
+ q=state()
  assert q[39]==0 and q[36]==3
  pages.append(read(1024,1)[0])
+ if audit:audit[0](i,pages[-1],addr)
 assert not d.errors25() and not d.overflow25()
+if audit:audit[1](seed,pages)
 print(json.dumps([seed,pages],separators=(',',':')))

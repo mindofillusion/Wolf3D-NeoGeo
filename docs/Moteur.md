@@ -1,4 +1,15 @@
-# Wolf3D-NeoGeo P46 · Moteur
+# Wolf3D-NeoGeo P47 · Moteur
+
+## P47 · Terminer les objets avant de présenter la vue
+
+Le 68000 compose la vue intermédiaire sur une page cachée. Une interruption vérifie les commandes et autorise la bascule. [ir68_actor_late](../src/scan68.s) vérifie avant chaque objet si le temps restant permet de le dessiner. Quand le délai expire, le jeu peut abandonner toute la vue, même si les murs sont prêts.
+
+- Sur un pas long, la P47 permet de terminer les objets pour une liste de 17 acteurs actifs au plus, au lieu de 16. La ligne de fin du rendu principal doit être inférieure à 225 (195 en P46) ou au moins égale à 241. La limite de reprise reste fixée à la ligne 66 du balayage suivant, avec lecture des commandes par interruption. Les murs conservent leurs propres limites.
+- Sur un pas court, la distance projetée doit atteindre 512 en Q8, soit deux cases. Si les axes étaient au repos après une rotation et si la liste compte au plus un acteur actif, le dernier départ autorisé passe de la ligne 239 à la ligne 249. Le seuil des objets proches reste à 224. Le chemin courant conserve son branchement court.
+
+Ces conditions s’appliquent aux deux machines, indépendamment de la carte, de la difficulté et du numéro d’image. Le nombre de rayons, les textures, le tri et les budgets de bandes restent inchangés. La simulation et le contrôle final de la manette sont ceux de la P46. Les seuils dépendent de ce moteur et du coût de ses sprites. Les [mesures comparatives](Validation.md) permettent de les réévaluer après une recompilation.
+
+## Réglages
 
 La [déclaration Soft DIP](../src/softdip.inc) MVS encode la difficulté dans l’octet 0x24. Le quartet haut sélectionne la position 2, en comptant depuis zéro. Le quartet bas indique quatre choix. Le BIOS transmet l’indice dans 0x10FD8B. Le [jeu](../src/game.rs) retient 2 pour une valeur hors plage. Les deux systèmes partagent le filtrage des renforts, le calcul des dégâts et la santé du boss. Le scénario de démonstration conserve son propre réglage temporaire. Voir [le tableau des correspondances](Reglages.md).
 

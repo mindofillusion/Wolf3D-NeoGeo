@@ -1282,15 +1282,15 @@ ir68_actor_late:
  cmpi.w #58496,%d1
  blo.w .Lintime
 .Lexpired:
- | Finir les dernières bandes seulement sur un pas long avec réserve.
+ | Pas long, 17 actifs au plus. Les délais des murs restent inchangés.
  | La page demeure invisible avant validation et bascule par l'IRQ.
  cmpi.w #2,%d0
  bne.s .Lafter
  cmpi.w #2,0x100236
  bne.s .Lcancel
- cmpi.w #0x1420,0x10032e
+ cmpi.w #0x1422,0x10032e
  bhi.s .Lcancel
- cmpi.w #195,0x100328
+ cmpi.w #225,0x100328
  blo.s .Lallow
  cmpi.w #241,0x100328
  blo.s .Lcancel
@@ -1299,7 +1299,7 @@ ir68_actor_late:
  bra.s .Lintime
 .Lafter:
  tst.w 0x10032a
- beq.s .Lcancel
+ beq.s .LshortCheck
  move.w 0x3c0006,%d1
  cmpi.w #0xf800,%d1
  bhs.w .Lintime
@@ -1312,3 +1312,24 @@ ir68_actor_late:
 .Lintime:
  moveq #0,%d0
  rts
+
+| Après une rotation, une reprise de marche peut arriver pendant la vue
+| au repos. Sur un pas court seulement, accepter dix lignes de plus
+| pour les objets distants avec au plus un acteur actif. Ne rien ajouter
+| au chemin de reprise d'un pas long qui traverse le VBlank.
+.LshortCheck:
+ cmpi.w #1,%d0
+ bne.s .Lcancel
+ cmpi.w #512,6(%sp)
+ blo.s .Lcancel
+ cmpi.w #61696,%d1
+ bhs.s .Lcancel
+ cmpi.w #0x1402,0x10032e
+ bhi.s .Lcancel
+ move.w 0x100228,%d1
+ andi.w #15,%d1
+ bne.s .Lcancel
+ move.w 0x10032c,%d1
+ andi.w #12,%d1
+ bne.s .Lintime
+ bra.s .Lcancel
