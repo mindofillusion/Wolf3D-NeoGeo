@@ -45,6 +45,10 @@ Pour réassembler le programme et le pilote Z80 à partir des ressources déjà 
 
 Le vérificateur de publication contrôle l’en-tête, les tailles, les 64 Mio de graphismes et le SHA-256 complet. Une configuration personnalisée change volontairement cette dernière empreinte. Utiliser --p47 ou --aes47 pour la P47, --p46 ou --aes46 pour la P46 et --p45 ou --aes45 pour la P45. L’option --p44 vérifie la P44. Les options --r31 et --ir68 vérifient respectivement la R31 originale et sa variante consolidée. Leur [guide historique](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/dcf212c29ee6a12286385afce0a96c7952908837/docs/Compilation.md) reste disponible.
 
+## Examiner le correctif CCR
+
+L’[audit de la P49](Audit-CCR-P49.md) documente la substitution conservée, les profils testés et la capture facultative des sites avant normalisation.
+
 ## Vérifier la cadence de la P49
 
 Voir le [protocole de validation](Validation.md) pour comparer les traces P46 et P49 à commandes identiques.
