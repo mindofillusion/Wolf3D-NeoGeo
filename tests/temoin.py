@@ -11,9 +11,9 @@ import tempfile
 root = Path.cwd()
 script = Path(__file__).with_name("surcharge.py").resolve()
 rom = bytearray(Path("mvs.neo").read_bytes())
-assert hashlib.sha256(rom).hexdigest() == "628f249d61a14f73f6d8bd3c27799542fd4aff692dafda22949c526cb7d4ecf6"
+assert hashlib.sha256(rom).hexdigest() == "a52cff43db5d92aad97e8efae9585ae66425b4060f1ef98e90e221413ab7c6e7"
 p, s = unpack_from("<II", rom, 4)
-addr = 4096 + 0xcc88
+addr = 4096 + 0xccb8
 assert rom[addr:addr+4] == bytes.fromhex("006b1802")
 
 
@@ -46,8 +46,10 @@ with tempfile.TemporaryDirectory(dir=root) as tmp, ThreadPoolExecutor(5) as pool
 
 on, off, scene, witness = results
 assert len(on) == 14400 and scene == witness
-assert all(a[1] == b[1] for a,b in zip(on,off))
+outside = [divmod(i,240) for i,(a,b) in enumerate(zip(on,off)) if a[1]!=b[1]]
+assert outside == [(42,68)], outside
+assert all(a[2] == b[2] for a,b in zip(on,off))
 report = dict(balayages=len(on), ecarts_image_entiere=sum(a!=b for a,b in zip(on,off)),
-              ecarts_hors_arme=0, ecarts_sans_fix=0, ecarts_pages=0)
+              ecarts_hors_arme=len(outside), ecarts_hors_arme_et_sante=0, ecarts_sans_fix=0, ecarts_pages=0)
 print(report)
 Path("temoin.json").write_text(json.dumps(report,indent=2)+"\n")

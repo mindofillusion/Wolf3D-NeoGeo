@@ -7,6 +7,43 @@ from ir68_audio import encode_pcm
 from fm2610 import fm,arrange
 import json
 
+def adlib_effect(head, data, effect):
+ # Le bloc des bruitages AdLib suit les 87 sons du haut-parleur PC.
+ # Canal 0, opérateurs 0 et 3. Le pilote DOS force la connexion à zéro.
+ import pyopl
+ index=87+effect
+ start,end=u32(head,4*index),u32(head,4*(index+1))
+ size=u32(data,start)
+ if not size or start+23+size>end or end>len(data):raise ValueError(('Effet AdLib',effect))
+ patch=data[start+6:start+22]
+ block=32|((data[start+22]&7)<<2)
+ rate=49716
+ chip=pyopl.opl(rate,2,1)
+ chip.writeReg(1,32)
+ for i,base in enumerate((32,64,96,128,224)):
+  chip.writeReg(base,patch[2*i])
+  chip.writeReg(base+3,patch[2*i+1])
+ chip.writeReg(192,0)
+ raw=[]
+ for tick,value in enumerate(data[start+23:start+23+size],1):
+  if value:chip.writeReg(160,value)
+  chip.writeReg(176,block if value else 0)
+  n=round(tick*rate/140)-len(raw)
+  buf=bytearray(2*n)
+  chip.getSamples(buf)
+  raw.extend(struct.unpack('<%dh'%n,buf))
+ chip.writeReg(176,0)
+ # Rééchantillonner à la fréquence du convertisseur ADPCM-A existant.
+ peak=max(map(abs,raw))
+ if not peak:raise ValueError(('Effet AdLib silencieux',effect))
+ pcm=bytearray()
+ for i in range(round(len(raw)*7042/rate)):
+  lo=round(i*rate/7042)
+  hi=min(len(raw),round((i+1)*rate/7042))
+  pcm.append(128+round(96*sum(raw[lo:hi])/((hi-lo)*peak)))
+ return pcm
+
+
 def banks(source,r,driver):
  if len(driver)>0x700:raise ValueError("Taille du pilote")
  m=bytearray(driver.ljust(0x800,bytes(1)))
@@ -45,11 +82,20 @@ def banks(source,r,driver):
     struct.pack_into('<HH',m,0x740+4*i,lo,len(v)//256-1)
     continue
    page,size=struct.unpack_from('<HH',r.data,table+4*k)
-   pcm=bytearray()
+   # Les entrées VSWAP 16 et 30 sont réservées mais non livrées en WL1.
+   # Un offset nul pointe dans le répertoire du fichier, jamais dans du PCM.
+   if r.sound+page>=r.total-1 or not size:raise ValueError(('Index PCM',k))
+   if not u32(r.data,6+4*(r.sound+page)):
+    fallback={16:10,30:40}
+    if k not in fallback:raise ValueError(('Page PCM absente',k))
+    pcm=adlib_effect(head,data,fallback[k])
+    size=len(pcm)
+   else:pcm=bytearray()
    while len(pcm)<size:
     j=r.sound+page
     if j>=r.total-1:raise ValueError("Page PCM")
     start=u32(r.data,6+4*j);length=u16(r.data,6+4*r.total+2*j)
+    if not start or not length or start+length>len(r.data):raise ValueError(('Page PCM invalide',k,j))
     pcm.extend(r.data[start:start+length]);page+=1
    block=encode_pcm(pcm[:size]);lo=len(v)//256;v.extend(block)
    cache[k]=(lo,len(v)//256-1)

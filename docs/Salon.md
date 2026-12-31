@@ -1,8 +1,8 @@
-# P48 · Jouer sur Neo Geo AES
+# P49 · Jouer sur Neo Geo AES
 
 ![Accueil AES](images/titre-aes.png) ![Choix de la difficulté](images/difficulte-aes.png)
 
-Charger **Wolf3D-NeoGeo-P48-AES.neo** avec le BIOS AES et démarrer à froid. Dans Geolith, choisir le système domestique AES. Éviter les sauvegardes instantanées d’une autre version. Le BIOS reste à fournir par le joueur.
+Charger **Wolf3D-NeoGeo-P49-AES.neo** avec le BIOS AES et démarrer à froid. Dans Geolith, choisir le système domestique AES. Éviter les sauvegardes instantanées d’une autre version. Le BIOS reste à fournir par le joueur.
 
 1. Appuyer sur **Start** ou **A** à l’accueil, pendant la démonstration ou depuis le classement. L’écran de difficulté s’ouvre. Relâcher le bouton.
 2. Choisir avec **Haut / Bas**. Le pistolet, la ligne jaune et le portrait suivent la sélection. **B** revient à l’accueil.

@@ -122,6 +122,7 @@ for face,page in PAGES.items():
 # Décors, objets, gardes et chiens rencontrés dans E1M1.
 sprites=sorted((objects|set(range(50,58))|{58,66,74,82,91,92,93,94,95,96,97,98,99,107,115,123,131,132,133,134,135,136,137,28,29,30,22}|set(range(138,146))|{146,154,162,170,178,179,180,181,182,183,184,185,186}|set(range(190,201)))-{0})
 sources={}
+colors_by_actor={}
 groups={}
 for k in sprites:
  g=0 if 50<=k<=98 else 1 if 99<=k<=137 else 2 if 138<=k<=186 else 3 if k>=190 else k+4
@@ -129,11 +130,28 @@ for k in sprites:
 for i,ks in enumerate(groups.values()):
  sheet=Image.new("RGBA",(64,len(ks)*64))
  for j,k in enumerate(ks):sheet.paste(r.sprite(k+106 if k>=190 else k),(0,64*j))
- pixels,_=quant('groupe%03d'%ks[0],sheet,78+i)
+ pixels,colors_by_actor[ks[0]]=quant('groupe%03d'%ks[0],sheet,78+i)
  for j,k in enumerate(ks):
   sources[k]=pixels[j*4096:(j+1)*4096]
   layer={16:1,6:2,95:3,134:3}.get(k,0)
   struct.pack_into('>HH',p,0x15200+4*k,layer,(78+i)<<8)
+# Conserver les palettes de la P48, même pour les vues déjà importées.
+walk=set(range(58,90))|set(range(146,178))
+new_angles=sorted(walk-set(sprites))
+for k in new_angles:
+ base=50 if k<90 else 138
+ pal=struct.unpack_from('>H',p,0x15202+4*base)[0]
+ colors=colors_by_actor[base]
+ pixels=list(r.sprite(k).getdata())
+ if not any(a for _,_,_,a in pixels):raise ValueError(('Pose de marche absente',k))
+ def nearest(col):
+  if not col[3]:return 0
+  return min((sum(w*(x-y)**2 for w,x,y in zip((2,4,1),encode(col),rgb)),i+1)
+             for i,rgb in enumerate(colors))[1]
+ lut={col:nearest(col) for col in set(pixels)}
+ sources[k]=bytes(lut[col] for col in pixels)
+ struct.pack_into('>HH',p,0x15200+4*k,0,pal)
+sprites=sorted(sources)
 sources=dict(sorted(sources.items()))
 # Couche supérieure et projection au sol indépendantes. Les deux utilisent
 # les mêmes coordonnées Q8 dans la grille, jamais les coordonnées de l'écran.
@@ -210,31 +228,64 @@ for profile,blocks,rows in [(2,halo,5),(3,body,14)]:
 radii=(32,24,18,14,11,8,6,5)
 # Les tuiles identiques de tous les cadrages se partagent le même numéro.
 # Leurs indices 16 bits sont rangés dans P1, dans l'ordre des écritures SCB1.
+# Les surfaces fixes utilisent des plages contiguës, mais certaines
+# largeurs ne sont jamais projetées. Protéger toutes les plages réellement
+# accessibles, les aplats et le motif vide de remise à zéro du LSPC.
+reserved=set(range(16))|{16999}|set(range(17200,17206))
+for profile in range(4):
+ for z in range(16,4096):
+  n,base,rows=struct.unpack_from('>3H',p,0xa0000+(profile<<16)+16*z)
+  for offset in ((0,450) if profile==2 else (0,1100) if profile==3 else (0,)):
+   reserved.update(range(base+offset,base+offset+n*rows))
+free=iter(i for i in range(51200) if i not in reserved)
+# Après la dernière paire de contours, la fin de la banque 7 est libre.
+tail_first=0x7d000+len(atlas.borders()[1])//160
+tail=bytearray()
 unique={}
-cursor=16
+def intern(pattern):
+ high=146<=k<178 and (k-146)%8 not in (2,6)
+ key=(high,pattern)
+ if key in unique:return unique[key]
+ if high:
+  t=tail_first+len(tail)//256
+  if t>=0x80000:raise ValueError('Fin de C saturée')
+  tail.extend(pattern)
+ else:
+  t=next(free,None)
+  if t is None:raise ValueError('Préfixe C saturé')
+  c[256*t:256*(t+1)]=pattern
+ unique[key]=t&65535
+ return t&65535
+
+# Une pose supplémentaire prend 352 références au maximum. Les trois
+# plages évitent le menu AES et le répertoire des tuiles FIX.
+slots=iter(a for lo,hi in ((0x16000,0x19800),(0x1dd400,0x1e0000),(0x1e4400,0x1e8000))
+           for a in range(lo,hi-703,704))
+bases={k:next(slots) for k in new_angles}
+cursors={0x80000:16,0x178000:16}
 def columns(pixel,n):
- global cursor
- start=cursor
+ start=cursors.get(bank_at,0)
+ limit={0x80000:65536,0x178000:0x5400}.get(bank_at,352)
+ if start+n*16>limit:raise ValueError(('Références de pose',k))
+ cursor=start
  for x in range(n):
   for row in range(16):
    pattern=bytes(pixel(16*x+u,16*row+v) for v in range(16) for u in range(16))
-   if pattern not in unique:
-    t=len(unique)+16
-    if t>=14500:t+=5980
-    if t>=51200:raise ValueError(('Préfixe C saturé',t,k))
-    unique[pattern]=t
-    c[256*t:256*(t+1)]=pattern
-   if cursor>=65536:raise ValueError('Table des bandes saturée')
-   struct.pack_into('>H',p,(0x80000 if k<138 else 0x178000)+2*cursor,unique[pattern])
+   struct.pack_into('>H',p,bank_at+2*cursor,intern(pattern))
    cursor+=1
- return start
+ cursors[bank_at]=cursor
+ return start+int(k in bases)
 for k,raw in sources.items():
- if k==138:cursor=16;cursor2=0
+ bank_at=bases.get(k,0x80000 if k<138 else 0x178000)
+ bus=bank_at+(0x100000 if bank_at>=0x100000 else 0)
+ struct.pack_into('>I',p,0x15c00+4*k,bus-(2 if k in bases else 0))
+ if 146<=k<178 and (k-146)%8 not in (2,6):p[0x15203+4*k]|=0x70
  if k in (6,16,95,134):continue
  xs=[j%64 for j,v in enumerate(raw) if v]
  extent=max(32-min(xs),max(xs)-31)
  if 50<=k<=57:extent=12
  for stage,radius in enumerate(radii):
+  if stage>=2 and k in walk:continue
   if stage>=2 and k in (146,154,162,170,178,179,180,181,184,185,186,191,192,193,194,195,196,198,199,200):continue
   if k in (58,66,74,82,92,93,96,97,107,115,123,132,133,135,136,137) and stage>=2:continue
   span=min(extent,radius)
@@ -271,10 +322,9 @@ for k,raw in sources.items():
    struct.pack_into('>H',p,0x15a00+2*k if n==10 else a+2+2*idx,columns(sample,n))
 # Les fenêtres de proximité prennent les rangées manquantes sous la fenêtre
 # centrée à la demande. Les motifs identiques partagent le même numéro.
-extra={}
 cursor2=0
 for k,raw in sources.items():
- if k==138:cursor=16;cursor2=0
+ if k==91:cursor2=0
  if k in (6,16,95,134):continue
  for stage,radius in enumerate(radii):
   if not stage:continue
@@ -294,19 +344,10 @@ for k,raw in sources.items():
       sx=32-span+(2*(strip*16+u)+1)*span//128
       pattern[v*16+u]=raw[sy*64+sx]
     pattern=bytes(pattern)
-    t=unique.get(pattern)
-    if t is None:
-     if pattern not in extra:extra[pattern]=len(extra)
-     t=len(unique)+5996+extra[pattern]
-    if cursor2>=65536:raise ValueError('Références de proximité')
-    struct.pack_into('>H',p,(0xe0000 if k<138 else 0x1a0000)+2*cursor2,t)
+    if cursor2>=(0xb000 if k<91 else 0x6400):raise ValueError('Références de proximité')
+    struct.pack_into('>H',p,(0xe0000 if k<91 else 0x19a800)+2*cursor2,intern(pattern))
     cursor2+=1
-print('Extension',len(extra),'références',cursor2,flush=True)
-for pattern,i in extra.items():
- j=len(unique)+5996+i
- if j>=51200:raise ValueError(('Saturation',len(unique),len(extra)))
- c[j*256:(j+1)*256]=pattern
-print('Tuiles des objets',len(unique),'références',cursor-16)
+print('Tuiles des objets',len(unique),'libres',sum(1 for _ in free),0x80000-tail_first-len(tail)//256)
 for z in range(16,4096):
  height=views[z].height
  stage=next((i for i,r in enumerate(radii) if height*r<=8192),len(radii)-1)
@@ -546,6 +587,9 @@ for phase in range(25):
 p[::2],p[1::2]=p[1::2],p[::2]
 pals=p[0x10000:0x11000]
 expanded=atlas.expand(Path('c.bin').read_bytes(),pals,walls)
+if any(expanded[tail_first*128:]):raise ValueError('Chevauchement des contours')
+extra=neo.sprites(tail)
+expanded=expanded[:tail_first*128]+extra+expanded[tail_first*128+len(extra):]
 p[0x10000:0x11000]=pals
 Path("graphismes.json").write_text(json.dumps(dict(etages=floors,source=hashlib.sha256(source.read_bytes()).hexdigest(),images=info,pages=PAGES,sprites=sprites,groupes=atlas.GROUP,profils=len(profiles),octets_C=len(expanded)),indent=2))
 # Les extensions de chute sont dans le préfixe. Fin de C réservée aux contours.

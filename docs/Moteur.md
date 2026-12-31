@@ -1,4 +1,16 @@
-# Wolf3D-NeoGeo P48 · Moteur
+# Wolf3D-NeoGeo P49 · Moteur
+
+## Marche des patrouilles
+
+La simulation faisait déjà avancer le cycle de marche. Dans [pose](../src/game.rs), l’état 1 sélectionne désormais l’orientation relative au joueur et ajoute huit indices par phase. Les quatre séries WL1 des gardes utilisent les images 58 à 89 et celles des SS les images 146 à 177. La poursuite, le tir, la blessure et la mort conservent leurs priorités. En très gros plan, le moteur conserve la pose fixe orientée du jeu de tuiles agrandies. Cette limite reste visible si un soldat passe tout près de la caméra.
+
+L’[importateur](../kit/outils/pack.py) ajoute 56 vues aux huit vues de marche existantes. Les listes de tuiles passent par une table de pointeurs à 0x15C00. Trois espaces libres de P1 accueillent les nouvelles listes à partir de 0x16000, 0x1DD400 et 0x1E4400. Une partie des poses SS utilise les tuiles libres de la banque 7. Le calcul des [masques opaques](../kit/outils/occlusion.py) suit les mêmes adresses. Le contrôle de conversion retrouve le dessin et la palette des 1 238 listes précédentes parmi les 1 518 listes de la P49.
+
+## Mort du chien
+
+Dans cette démo, la page numérique 16 de VSWAP.WL1 a un offset nul. La P48 prenait alors le répertoire du fichier pour des échantillons. La [table du jeu DOS](https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_MAIN.C#L796-L825) exclut cette affectation numérique pour la démo. À l’import, [audio.py](../kit/outils/audio.py) synthétise l’effet AdLib 10 de la démo à partir du bloc 97, à 140 événements par seconde, puis le convertit au format ADPCM-A. La même protection couvre la page réservée 30 avec l’effet 40. Une autre page absente provoque une erreur explicite.
+
+En jeu, le 68000 envoie la commande 0x2B. Le pilote Z80 sélectionne le son 11. Le relevé du YM2610 après un tir donne les blocs 0x016D à 0x017A inclus du canal ADPCM-A 0. La synthèse AdLib s’effectue sur la machine de construction.
 
 ## P48 · Bandes opaques et scènes à forte densité
 

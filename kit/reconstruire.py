@@ -1,4 +1,4 @@
-"""Réassembler la P48 depuis les cartouches de référence."""
+"""Réassembler une cartouche P49 à partir de la même édition de référence."""
 import argparse
 import struct
 from hashlib import sha256
@@ -23,14 +23,18 @@ P47 = "4c6e364dd927cf4c68ae5f84adc222e98cde74ddea4ba3245d058107935c334b"
 AES47 = "824ee654e11cac3ca3f34b4848dd4306661a75624393e369df1e1bc924cbe80e"
 
 P48 = "628f249d61a14f73f6d8bd3c27799542fd4aff692dafda22949c526cb7d4ecf6"
-AES = "c164df5ac94f215399b8c186a8488aad7482f6a36ac04d1ad242a0fb995d4848"
+AES48 = "c164df5ac94f215399b8c186a8488aad7482f6a36ac04d1ad242a0fb995d4848"
+
+P49 = "a52cff43db5d92aad97e8efae9585ae66425b4060f1ef98e90e221413ab7c6e7"
+AES = "16b01d19eb9fc7a48c4d78b81229179210224defc545800ce02a752b1cd05b52"
+
 
 def reconstruire(source, sortie):
     rom = bytearray(source.read_bytes())
     base = sha256(rom).hexdigest()
-    if base not in (R32, P44, P45, P46, P47, P48, AES45, AES46, AES47, AES):
-        raise ValueError("Il faut une AES P48, P47, P46 ou P45, ou une MVS P48, P47, P46, P45, P44 ou R32 avec les réglages par défaut")
-    cible = AES if base in (AES45, AES46, AES47, AES) else P48
+    if base not in (P49, AES):
+        raise ValueError("Il faut une P49 de référence. Pour migrer, réimporter les données WL1 avec importer.py.")
+    cible = base
     moteur = Path(__file__).parent / ("moteur-aes" if cible == AES else "moteur")
     start = (moteur / "start.bin").read_bytes()
     rust = (moteur / "rust.bin").read_bytes()
@@ -43,22 +47,6 @@ def reconstruire(source, sortie):
     code[options:options + 3] = bytes((0x14, 2 if cible == AES else 0x24, 2))
     code[::2], code[1::2] = code[1::2], code[::2]
     rom[4096:4096 + len(code)] = code
-    if base == R32:
-        # Les tables d'intersections introduites après R32 résident dans P1.
-        if __package__:
-            from .outils.ray39 import fill
-        else:
-            from outils.ray39 import fill
-        program = rom[4096:4096 + (2 << 20)]
-        program[::2], program[1::2] = program[1::2], program[::2]
-        fill(program)
-        program[::2], program[1::2] = program[1::2], program[::2]
-        rom[4096:4096 + len(program)] = program
-    if __package__:
-        from .outils.occlusion import prepare
-    else:
-        from outils.occlusion import prepare
-    prepare(memoryview(rom)[4096:4096+(2 << 20)], memoryview(rom)[-(64 << 20):])
     # Le début de M1 suit P et S. Conserver les répertoires à partir de 0x700.
     taille_p, taille_s, taille_m = struct.unpack_from("<3I", rom, 4)
     debut = 4096 + taille_p + taille_s
@@ -67,15 +55,15 @@ def reconstruire(source, sortie):
         raise ValueError("Taille du pilote Z80 incompatible")
     rom[debut:debut + len(pilote)] = pilote
     if sha256(rom).hexdigest() != cible:
-        raise ValueError("Le moteur ne reproduit pas la P48 validée")
+        raise ValueError("Le moteur ne reproduit pas la P49 validée")
     with sortie.open("xb") as fichier:
         fichier.write(rom)
-    print("Wolf3D-NeoGeo P48", "AES" if cible == AES else "MVS", "· SHA-256", cible)
+    print("Wolf3D-NeoGeo P49", "AES" if cible == AES else "MVS", "· SHA-256", cible)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Fichier .neo P48, P47, P46, P45, P44 ou R32 avec réglages par défaut")
+    parser.add_argument("source", type=Path, help="Fichier .neo P49 MVS ou AES avec réglages par défaut")
     parser.add_argument("sortie", type=Path, help="Nouveau fichier .neo")
     args = parser.parse_args()
     try:

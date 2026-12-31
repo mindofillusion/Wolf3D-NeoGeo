@@ -260,7 +260,7 @@ const MASK:i32=0x100350;
  if n>avail{return avail}
  let mut tile=if n==10{h(0x15a00+(k<<1))}else{h(data+2+offset)};
  if tile==0{return avail}
- tile=if k>=138{0x278000}else{0x80000}+(tile<<1);
+ tile=rd((0x15c00+(k<<2)) as *const i32)+(tile<<1);
  let pal=h(0x15202+(k<<2));
  let step=h(0x7b000+(total<<3)+offset);
  let mut x=center-(total>>1);
@@ -279,7 +279,7 @@ const MASK:i32=0x100350;
   let v=0x68100+(s(48)<<5)+(stage>>1);
   skip=h(v);
   top+=(mul(size,rd((v+2) as *const i16) as i32)+2048)>>12;
-  if skip>0{more=if k>=138{0x2a0000}else{0xe0000}+(h(data+2)<<1);stride=h(data+4)}
+  if skip>0{more=if k>=91{0x29a800}else{0xe0000}+(h(data+2)<<1);stride=h(data+4)}
  }
  // Les rangées transparentes retirées à la construction sont compensées
  // en pixels à la profondeur courante. L’ancrage du pied reste au sol.
@@ -690,7 +690,8 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
   if !close{
    if state==4{return 184+if timer>40{0}else if timer<=10||timer>30&&h(a+28)<3{2}else{1}}
    if s(15)>0&&s(17)==(a&65535){return 178}
-   if state==1||state==3{return 146+(step<<3)}
+   if state==1{return orientation(a,h(a+4))+96+(step<<3)}
+   if state==3{return 146+(step<<3)}
   }
   return orientation(a,h(a+4))+88
  }
@@ -707,7 +708,9 @@ extern "C"{fn ir68_try_step(a:i32,dir:i32)->i32;}
  let t=h(a+12);let f=if t<13{0}else if t<21{8}else if t<34{16}else{24};
  if dog{return if close{99}else{99+f}}
  let angle=orientation(a,h(a+4));
- if (state==3||state==1)&&!close&&(angle==50||angle==51||angle==57){return 58+f}
+ // La phase de marche suit le déplacement réel, même vu de dos.
+ if state==1&&!close{return angle+8+f}
+ if state==3&&!close&&(angle==50||angle==51||angle==57){return 58+f}
  angle
 }
 

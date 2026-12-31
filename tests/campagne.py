@@ -1,4 +1,4 @@
-"""Parcours sans injection. P48 AES ou MVS très facile, manette pad44.bin."""
+"""Parcours sans injection. P49 AES ou MVS très facile, manette pad44.bin."""
 from geolith import aes,run,state,d,w,c,sys,rom,level
 from pathlib import Path
 import json,zlib,hashlib,struct

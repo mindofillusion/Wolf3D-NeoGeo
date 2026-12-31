@@ -1,4 +1,4 @@
-"""Tables P48. Le programme P est déjà en ordre .neo, comme les données C."""
+"""Tables P49. Le programme P est déjà en ordre .neo, comme les données C."""
 from struct import pack_into, unpack_from
 
 
@@ -19,7 +19,7 @@ def prepare(p, c):
     # Une seule bande présentant un trou est exclue du rectangle.
     # Les 16 colonnes sont testées avant réduction matérielle en X.
     def full(at, y):
-        tile = word(at + 2*(y >> 4))
+        tile = word(at + 2*(y >> 4)) | ((word(0x15202+4*k)&0x70)<<12)
         row = 128*tile + 4*(y & 15)
         for i in (row, row + 64):
             if (c[i] | c[i+1] | c[i+2] | c[i+3]) != 255:
@@ -27,7 +27,7 @@ def prepare(p, c):
         return True
 
     for k in range(1, 201):
-        if word(0x15200 + 4*k) or word(0x15202 + 4*k) & 255:
+        if word(0x15200 + 4*k) or word(0x15202 + 4*k) & 0x8f:
             continue
         for stage in range(0, 64, 8):
             offset = 64*k + stage
@@ -35,7 +35,8 @@ def prepare(p, c):
             bands = word(data + 6)
             if not bands or word(data) & 768:
                 continue
-            at = (0x178000 if k >= 138 else 0x80000) + 2*bands
+            at = (word(0x15c00+4*k)<<16 | word(0x15c02+4*k)) + 2*bands
+            if at >= 0x200000: at -= 0x100000
             best = (0, 0, 0, 0)
             for radius in (48, 64, 80):
                 start = 0

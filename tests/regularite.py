@@ -1,4 +1,4 @@
-"""Contrôle P48 sur les traces intégrales de Geolith. Aucune ROM requise."""
+"""Contrôle P49 sur les traces intégrales de Geolith. Aucune ROM requise."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -62,11 +62,11 @@ def control(name, targets):
                     pixels=[k for k in range(i-4,i+3) if rows[k][1]!=rows[k-1][1]])
     for i in targets:
         assert len(around(b,i)["pixels"]) > len(around(a,i)["pixels"]), (name,i)
-    return dict(rom=rom, p46=before,p48=after,comparaison=differences,
+    return dict(rom=rom, p46=before,p49=after,comparaison=differences,
                 passages=[dict(index=i,avant=around(a,i),apres=around(b,i)) for i in targets])
 
 if __name__ == "__main__":
     for name,targets in (("mvs2",[61298,62923,97116]),("mvs3",[68107,68117,120488,120626,138571])):
         info=control(name,targets)
-        print(name,info["p48"]["intervalles"],info["p48"]["min_59"])
+        print(name,info["p49"]["intervalles"],info["p49"]["min_59"])
         Path(name+"-regularite.json").write_text(json.dumps(info,indent=2)+"\n")

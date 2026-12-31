@@ -1,4 +1,4 @@
-"""Audit des groupes émis par la P48 MVS, uniquement sur le banc de surcharge."""
+"""Audit des groupes émis par la P49 MVS, uniquement sur le banc de surcharge."""
 from geolith import c, d, w, cart, bios
 from pathlib import Path
 from zipfile import ZipFile
@@ -6,7 +6,7 @@ from io import BytesIO
 import hashlib, struct, json, zlib
 
 def start(disable):
-    assert hashlib.sha256(Path('mvs.neo').read_bytes()).hexdigest() == '628f249d61a14f73f6d8bd3c27799542fd4aff692dafda22949c526cb7d4ecf6'
+    assert hashlib.sha256(Path('mvs.neo').read_bytes()).hexdigest() == 'a52cff43db5d92aad97e8efae9585ae66425b4060f1ef98e90e221413ab7c6e7'
     d.vram.restype = c.c_void_p
     vram = d.vram()
     bank = (c.c_uint8 * (1<<26)).from_buffer(cart, len(cart)-(1<<26))
@@ -25,7 +25,7 @@ def start(disable):
     @op
     def omitted():
         nonlocal masked
-        if d.m68k_get_reg(None,29)==0xceba:
+        if d.m68k_get_reg(None,29)==0xceea:
             masked += 1
         compare()
     ids = [0]*320
@@ -34,7 +34,7 @@ def start(disable):
     @op
     def track():
         nonlocal serial
-        if d.m68k_get_reg(None,29) in (0xc926,0xcbe4):
+        if d.m68k_get_reg(None,29) in (0xc956,0xcc14):
             sp = d.m68k_get_reg(None,15) & 0xffff
             if sp>65512:
                 failed.append(sp)

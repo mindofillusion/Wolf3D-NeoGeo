@@ -19,7 +19,9 @@ def word(i):
 def row(k, stage, n, x, y):
     group = word(0x7c000+64*k+stage+{2:2, 4:4, 8:6}[n])
     assert group
-    base = 0x178000 if k >= 138 else 0x80000
+    base = (word(0x15c00+4*k) << 16) | word(0x15c02+4*k)
+    if base >= 0x200000:
+        base -= 0x100000
     tile = word(base + 2*group + 32*x + 2*(y>>4))
     attr = word(0x15202 + 4*k)
     assert not (attr & 15)
@@ -57,5 +59,5 @@ for k in range(1, 201):
             for y in range(128-radius,128+radius):
                 assert row(k, stage, 8, i, y) == 65535
         count += 1
-assert count == 269
+assert count == 379
 print(count, "rectangles opaques vérifiés, 256 zooms")
