@@ -1,4 +1,4 @@
-# Wolf3D-NeoGeo P45 · Réglages de la borne
+# Wolf3D-NeoGeo P46 · Réglages de la borne
 
 Pour la version de salon, consulter le [guide AES](Salon.md).
 
@@ -30,8 +30,25 @@ Dans le BIOS, sélectionner **SETTING UP THE SOFT DIP** avec **A**, puis la lign
 | Ligne | Réglage initial | Effet |
 | --- | --- | --- |
 | `VIES/CREDIT` | 3 VIES | Choisir 2, 3, 4 ou 5 vies à chaque crédit, y compris au Continue. |
-| `DIFFICULTE` | NORMALE | DIFFICILE active les ennemis supplémentaires prévus par les cartes, augmente les dégâts reçus et renforce le boss. La démonstration automatique reste en difficulté normale. |
+| `DIFFICULTE` | BRING 'EM ON | Quatre niveaux décrits ci-dessous. |
 | `SON DEMO` | AVEC | SANS coupe le son de la boucle de présentation. Le son revient quand la partie commence. |
+
+![Soft DIP de la P46 au premier démarrage](images/softdip-mvs.png)
+
+### Choisir la difficulté
+
+Sur la ligne **DIFFICULTE**, appuyer sur **A** pour avancer ou sur **B** pour reculer. Les quatre positions correspondent au [menu AES](Salon.md). Le BIOS affiche douze caractères par valeur.
+
+| Soft DIP MVS | Choix AES | Adversaires à l’étage 1 | Dégâts | PV de Hans | Option du kit |
+| --- | --- | ---: | --- | ---: | --- |
+| TRES FACILE | Can I play, Daddy? | 11 | Quart | 850 | `tres-facile` |
+| FACILE | Don't hurt me. | 11 | Normaux | 950 | `facile` |
+| **BRING 'EM ON** | **Bring 'em on!** | **20** | Normaux | **1 050** | `normale` |
+| DIFFICILE | I am Death incarnate! | 37 | Normaux | 1 200 | `difficile` |
+
+Le troisième choix est inscrit par défaut dans la cartouche. Un appui sur A à partir de ce choix suffit pour jouer au maximum. La démo automatique reste au premier niveau de difficulté. Elle restitue le réglage de la borne au lancement de la partie.
+
+**Mise à jour depuis la P45** — Le numéro de cartouche reste 0x0729. Si le BIOS réutilise un réglage enregistré, les anciens indices 0 et 1 correspondent désormais aux deux premières lignes. Pour retrouver les anciennes conditions NORMALE ou DIFFICILE, sélectionner respectivement TRES FACILE ou DIFFICILE. Pour utiliser le nouveau réglage par défaut, sélectionner BRING 'EM ON. Conserver la mémoire des scores.
 
 ## 3. Sauvegarder et vérifier
 
@@ -40,13 +57,13 @@ Dans le BIOS, sélectionner **SETTING UP THE SOFT DIP** avec **A**, puis la lign
 3. Relancer la ROM à froid si nécessaire. Le jeu lit les réglages au démarrage. Ne pas restaurer une sauvegarde instantanée créée avant le changement.
 4. Pour vérifier le résultat, choisir **5 VIES**, lancer une nouvelle partie avec **Start** et regarder **LIVES**. Le compteur commence à 5. Relâcher puis presser **Start** une deuxième fois pour passer à 10. Si le réglage disparaît au prochain lancement, vérifier que l’émulateur conserve la mémoire de sauvegarde MVS.
 
-Pour retrouver les réglages de la publication, choisir **3 VIES**, **NORMALE** et **AVEC** dans ce même menu. Il est inutile d’effacer les classements ou de réinitialiser toute la mémoire de la borne.
+Pour retrouver les réglages de la publication, choisir **3 VIES**, **BRING 'EM ON** et **AVEC** dans ce même menu. Il est inutile d’effacer les classements ou de réinitialiser toute la mémoire de la borne.
 
 ## Comment fonctionnent les crédits
 
 - À l’accueil, **Start**, une pièce ou **A** lance une partie avec le nombre de vies choisi.
 - Pendant la partie, chaque nouvel appui sur **Start** ou chaque impulsion du monnayeur ajoute le nombre de vies choisi, dans la limite de **99**. Garder Start enfoncé ne répète pas l’opération. Si Start et la pièce sont détectés sur la même image, un seul crédit est ajouté.
-- La P45 convertit directement les crédits en vies. Elle ne propose ni réserve de crédits séparée ni tarif configurable en pièces. Les paramètres de prix de **CABINET SETTING** ne modifient pas cette règle.
+- La P46 convertit directement les crédits en vies. Elle ne propose ni réserve de crédits séparée ni tarif configurable en pièces. Les paramètres de prix de **CABINET SETTING** ne modifient pas cette règle.
 - S’il reste au moins une vie après la mort, le joueur repart à l’entrée de l’étage. Une fois les vies épuisées, attendre **Continue ?**, relâcher **Start** puis appuyer de nouveau, ou insérer une pièce dans les **10 secondes**. Le joueur se relève sur place avec le nombre de vies choisi. La rotation est possible pendant la remontée. La protection de cinq secondes commence une fois debout.
 
 ## 4. Personnalisation facultative avec le kit
@@ -58,23 +75,23 @@ Depuis le dossier qui contient `importer.py`, après installation des dépendanc
 **Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P45-Difficile --vies 5 --difficulte difficile --son-demo sans
+.\.venv\Scripts\python.exe importer.py "C:\Jeux\wolf3dsw.zip" --sortie P46-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 **Linux ou macOS avec l’environnement Python activé**
 
 ```bash
-python3 importer.py "/chemin/wolf3dsw.zip" --sortie P45-Difficile --vies 5 --difficulte difficile --son-demo sans
+python3 importer.py "/chemin/wolf3dsw.zip" --sortie P46-Difficile --vies 5 --difficulte difficile --son-demo sans
 ```
 
 | Option | Valeurs acceptées | Valeur si omise |
 | --- | --- | --- |
 | `--vies` | `2`, `3`, `4`, `5` | `3` |
-| `--difficulte` | `normale`, `difficile` | `normale` |
+| `--difficulte` | `tres-facile`, `facile`, `normale`, `difficile` | `normale` |
 | `--son-demo` | `avec`, `sans` | `avec` |
 
-Ouvrir `P45-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la P45 distribuée.
+Ouvrir `P46-Difficile/Wolf3D-NeoGeo.neo`. La section `defauts_mvs` de `rapport.json` indique les valeurs inscrites dans le fichier. Si le BIOS a déjà enregistré des réglages pour cette cartouche, les modifier dans **SLOT1**. Une ROM personnalisée a une empreinte différente de la P46 distribuée.
 
 ## Références
 
-[Manuel MVS de SNK, réglages de la borne](https://markfixesstuff.com/wp-content/uploads/2026/11/SNK-Neo-Geo-MVS-MV-1A-Service-Manual.pdf#page=7) · [Interface Jolly Good](https://gitlab.com/jgemu/jgrf/-/blob/master/README) · [Paramètres de Geolith](https://gitlab.com/jgemu/geolith/-/blob/master/jg.c) · [Geolith dans RetroArch](https://docs.libretro.com/library/geolith/) · [Réglages MVS de la P45](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/softdip.inc) · [Lecture des crédits](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/protection.inc)
+[Manuel MVS de SNK, réglages de la borne](https://markfixesstuff.com/wp-content/uploads/2026/11/SNK-Neo-Geo-MVS-MV-1A-Service-Manual.pdf#page=7) · [Interface Jolly Good](https://gitlab.com/jgemu/jgrf/-/blob/master/README) · [Paramètres de Geolith](https://gitlab.com/jgemu/geolith/-/blob/master/jg.c) · [Geolith dans RetroArch](https://docs.libretro.com/library/geolith/) · [Réglages MVS de la P46](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/softdip.inc) · [Lecture des crédits](https://github.com/mindofillusion/Wolf3D-NeoGeo/blob/main/src/protection.inc)

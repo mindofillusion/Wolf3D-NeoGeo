@@ -26,8 +26,35 @@ def run(n=6,k=0,j=0):
  for _ in range(n):d.step(k,j)
  return state()
 
+def tap(key):
+ run(6,key)
+ run(13)
+
+# Sur le BIOS de référence du banc, le commutateur 1 ouvre le mode réglage.
+# Piloter le menu avec les boutons, sans modifier la ROM ou sa RAM.
+level=int(sys.argv[2]) if len(sys.argv)>2 else 2
+assert 0<=level<=3
+if not aes and len(sys.argv)>2:
+ dip=254
+ callback=c.CFUNCTYPE(c.c_uint8)(lambda:dip)
+ d.geo_input_sys_set_callback(3,callback)
+ run(360)
+ for key in (2,2,16,2,16):tap(key)
+ if '--options' in sys.argv:
+  tap(16);tap(16)   # 5 vies
+ tap(2)
+ for _ in range((level-2)%4):tap(16)
+ if '--options' in sys.argv:
+  tap(2);tap(16)    # son de démo coupé
+ tap(64);tap(64)
+ dip=255
+ for key in (2,2,2,2,16):tap(key)
+
 for f in range(900):
  j=0 if aes else 2 if f%139<5 and f<640 else 1 if 410<f<650 and f%109<5 else 0
  if run(1,0,j)[0]==0x1717:break
 else:raise RuntimeError('Amorçage')
 assert state()[39]==6
+if not aes:
+ q=state()
+ assert (q[54],q[55],q[102])==((5,level,1) if '--options' in sys.argv else (3,level,0)),(q[54],q[55],q[102])

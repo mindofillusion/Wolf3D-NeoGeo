@@ -14,12 +14,13 @@ if len(Path('rust.bin').read_bytes())>61440:raise ValueError("Code P1")
 # Valeurs par défaut du menu MVS, avant inversion des octets de P1.
 opt=p.index(b'WOLF3D-NEOGEO   ')+22
 life=int(sys.argv[2]) if len(sys.argv)>2 else 3
-hard=int(sys.argv[3]) if len(sys.argv)>3 else 0
-if not (2<=life<=5 and hard in (0,1)):raise ValueError("Options MVS")
+aes=len(sys.argv)>5 and sys.argv[5]=='aes'
+difficulty=int(sys.argv[3]) if len(sys.argv)>3 else 2
+if not (2<=life<=5 and 0<=difficulty<=3):raise ValueError("Options MVS")
 mute=int(sys.argv[4]) if len(sys.argv)>4 else 0
 if mute not in (0,1):raise ValueError("Son de la démo")
 p[opt+2]=2+16*mute
-p[opt:opt+2]=bytes([((life-2)<<4)|4,(hard<<4)|2])
+p[opt:opt+2]=bytes([((life-2)<<4)|4,2 if aes else (difficulty<<4)|4])
 worlds=list(levels(*read_pair(source)))
 assert len(worlds)==10
 p.extend(bytes(1<<20))

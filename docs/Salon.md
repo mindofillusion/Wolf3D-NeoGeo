@@ -1,8 +1,8 @@
-# P45 · Jouer sur Neo Geo AES
+# P46 · Jouer sur Neo Geo AES
 
 ![Accueil AES](images/titre-aes.png) ![Choix de la difficulté](images/difficulte-aes.png)
 
-Charger **Wolf3D-NeoGeo-P45-AES.neo** avec le BIOS AES et démarrer à froid. Dans Geolith, choisir le système domestique AES. Éviter les sauvegardes instantanées d’une autre version. Le BIOS reste à fournir par le joueur.
+Charger **Wolf3D-NeoGeo-P46-AES.neo** avec le BIOS AES et démarrer à froid. Dans Geolith, choisir le système domestique AES. Éviter les sauvegardes instantanées d’une autre version. Le BIOS reste à fournir par le joueur.
 
 1. Appuyer sur **Start** ou **A** à l’accueil, pendant la démonstration ou depuis le classement. L’écran de difficulté s’ouvre. Relâcher le bouton.
 2. Choisir avec **Haut / Bas**. Le pistolet, la ligne jaune et le portrait suivent la sélection. **B** revient à l’accueil.
@@ -15,7 +15,7 @@ Charger **Wolf3D-NeoGeo-P45-AES.neo** avec le BIOS AES et démarrer à froid. Da
 | Bring 'em on! | 20 | Normaux | 1 050 |
 | I am Death incarnate! | 37 | Normaux | 1 200 |
 
-Le curseur se place sur **Bring 'em on!** au démarrage. Les deux premiers choix utilisent les mêmes emplacements d’adversaires. Le troisième ajoute les renforts intermédiaires et le quatrième active tous les groupes WL1. Références chez id Software pour [les groupes](https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_GAME.C), [les dégâts](https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_AGENT.C) et [la résistance des ennemis](https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_ACT2.C).
+Ces quatre réglages sont aussi disponibles dans les [Soft DIP MVS](Reglages.md). Le curseur se place sur **Bring 'em on!** au démarrage. Les deux premiers choix utilisent les mêmes emplacements d’adversaires. Le troisième ajoute les renforts intermédiaires et le quatrième active tous les groupes WL1. Références chez id Software pour [les groupes](https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_GAME.C), [les dégâts](https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_AGENT.C) et [la résistance des ennemis](https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_ACT2.C).
 
 ## Crédits et reprise
 
