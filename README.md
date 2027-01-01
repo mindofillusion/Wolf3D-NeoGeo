@@ -98,3 +98,7 @@ La P44 répartit le dessin des murs et des objets sur deux pages. Dans Geolith M
 ## Crédits
 
 Projet indépendant dirigé par [mindofillusion](https://github.com/mindofillusion), développé avec Codex d’OpenAI. Wolfenstein 3D est un jeu d’id Software. Les graphismes, cartes et sons proviennent de l’épisode shareware. Musique originale de Bobby Prince. Les droits sur les éléments d’origine restent à leurs titulaires respectifs. Aucun BIOS ni épisode commercial n’est inclus.
+
+## Licence
+
+La [licence MIT](LICENSE) couvre le code et la documentation créés pour ce portage Neo Geo. Les éléments de Wolfenstein 3D, notamment les cartes, les graphismes, les sons et les musiques de l’épisode shareware, restent soumis aux droits de leurs auteurs, y compris dans les ROM. Les composants tiers conservent leurs propres licences.
